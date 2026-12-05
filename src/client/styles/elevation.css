@@ -1,0 +1,30 @@
+/* Stage 5 Elevation, Border & Bioluminescent Accent System */
+:root {
+  --shadow-surface: 0 1px 2px rgb(16 35 29 / 0.12);
+  --shadow-raised: 0 8px 24px rgb(16 35 29 / 0.14);
+  --shadow-toast: 0 12px 32px rgb(16 35 29 / 0.22);
+  --shadow-glow-primary: 0 0 0 1px rgb(18 107 66 / 0.24), 0 6px 18px rgb(16 35 29 / 0.16);
+
+  --transition-fast: 140ms ease;
+  --transition-normal: 220ms ease;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --shadow-surface: 0 1px 2px rgb(0 0 0 / 0.36);
+    --shadow-raised: 0 8px 24px rgb(0 0 0 / 0.42);
+    --shadow-toast: 0 12px 32px rgb(0 0 0 / 0.56);
+    --shadow-glow-primary: 0 0 0 1px rgb(118 228 161 / 0.25), 0 6px 18px rgb(9 19 18 / 0.6);
+  }
+}
+
+@supports (color: light-dark(white, black)) {
+  :root {
+    --shadow-surface: 0 1px 2px light-dark(rgb(16 35 29 / 0.1), rgb(0 0 0 / 0.36));
+    --shadow-raised: 0 8px 24px light-dark(rgb(16 35 29 / 0.12), rgb(0 0 0 / 0.42));
+    --shadow-toast: 0 12px 32px light-dark(rgb(16 35 29 / 0.2), rgb(0 0 0 / 0.56));
+    --shadow-glow-primary:
+      0 0 0 1px light-dark(rgb(18 107 66 / 0.24), rgb(118 228 161 / 0.25)),
+      0 6px 18px light-dark(rgb(16 35 29 / 0.14), rgb(9 19 18 / 0.6));
+  }
+}

@@ -1,0 +1,93 @@
+/* Shared Component & Responsive Shell Styles */
+.mycelium-container {
+  inline-size: 100%;
+  max-inline-size: var(--container-max-width);
+  margin-inline: auto;
+}
+
+.mycelium-card {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-surface);
+}
+
+.mycelium-panel-raised {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-subtle);
+  background-color: var(--color-surface-raised);
+}
+
+.mycelium-nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--control-height);
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+  font-size: var(--text-secondary);
+  font-weight: 500;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.mycelium-nav-link:hover {
+  border-color: var(--color-primary);
+  background-color: var(--color-surface-raised);
+}
+
+#daily-puzzle,
+#community-colony,
+#leaderboard,
+#stress-report {
+  scroll-margin-block-start: var(--space-4);
+}
+
+.mycelium-shell-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+@media (min-width: 1024px) {
+  .mycelium-shell-grid[data-view='expanded'] {
+    grid-template-columns: minmax(0, 1.32fr) minmax(320px, 0.92fr);
+    align-items: start;
+  }
+}
+
+.mycelium-toast-viewport {
+  position: fixed;
+  inset-block-end: var(--space-4);
+  inset-inline-end: var(--space-4);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-inline-size: min(380px, calc(100vw - 24px));
+}
+
+.mycelium-toast {
+  box-shadow: var(--shadow-toast);
+}
+
+.network-board-svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  max-block-size: 460px;
+  touch-action: pan-y;
+}
+
+.network-board-svg[data-dragging='true'] {
+  touch-action: none;
+}
+
+@media (pointer: coarse) {
+  .mycelium-touch-control {
+    min-block-size: 48px;
+    min-inline-size: 48px;
+  }
+}
