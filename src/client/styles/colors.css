@@ -31,6 +31,7 @@
   --edge-available-light: #587c6e;
   --edge-failed-light: #b42318;
   --edge-reinforcement-light: #0c5d63;
+  --edge-flow-light: #e6f7ee;
 
   --color-bg-dark: #091312;
   --color-surface-dark: #11201d;
@@ -57,6 +58,7 @@
   --edge-available-dark: #76a08f;
   --edge-failed-dark: #f08b83;
   --edge-reinforcement-dark: #8fd8dc;
+  --edge-flow-dark: #f2fff7;
 
   /* Baseline light values for browsers without light-dark() support */
   --color-bg: var(--color-bg-light);
@@ -84,6 +86,7 @@
   --edge-available: var(--edge-available-light);
   --edge-failed: var(--edge-failed-light);
   --edge-reinforcement: var(--edge-reinforcement-light);
+  --edge-flow: var(--edge-flow-light);
 
   scrollbar-color: var(--color-scrollbar-thumb) var(--color-scrollbar-track);
 }
@@ -115,6 +118,7 @@
     --edge-available: var(--edge-available-dark);
     --edge-failed: var(--edge-failed-dark);
     --edge-reinforcement: var(--edge-reinforcement-dark);
+    --edge-flow: var(--edge-flow-dark);
   }
 }
 
@@ -169,6 +173,7 @@
       var(--edge-reinforcement-light),
       var(--edge-reinforcement-dark)
     );
+    --edge-flow: light-dark(var(--edge-flow-light), var(--edge-flow-dark));
   }
 }
 
@@ -197,5 +202,6 @@
     --color-border: ButtonBorder;
     --color-border-subtle: ButtonBorder;
     --color-focus: Highlight;
+    --edge-flow: Canvas;
   }
 }

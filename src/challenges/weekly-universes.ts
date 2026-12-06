@@ -1,8 +1,15 @@
+import {
+  getMondayWeekIdForUtcDate,
+  isValidUtcDateString,
+} from '../shared/challenge-schema';
 import type { NetworkNode, WeeklyUniverse } from '../shared/types';
 import { demoWeeklyUniverse } from './fixtures/demo-fixture';
 
 export const WEEKLY_UNIVERSE_PACK_VERSION = 'v2';
 export const WEEKLY_FIXTURE_SOURCE = 'curated';
+export const ROTATION_ANCHOR_MONDAY = '2026-12-07';
+export const ROTATION_START_DATE = '2026-12-21';
+const WEEK_MS = 7 * 86_400_000;
 
 const weekDec07Nodes: NetworkNode[] = [
   { id: 'S', label: 'Spore Core', kind: 'source' },
@@ -82,6 +89,38 @@ const weekDec14Universe: WeeklyUniverse = {
   communityBudget: 9,
 };
 
+const WEEKLY_ROTATION_TEMPLATES: WeeklyUniverse[] = [
+  weekDec07Universe,
+  weekDec14Universe,
+];
+
+const ROTATED_UNIVERSE_ID_PATTERN =
+  /^universe-(\d{4}-\d{2}-\d{2})-rot-([12])$/;
+
+const cloneWeeklyUniverseForWeek = (
+  template: WeeklyUniverse,
+  weekId: string,
+  slotNumber: number
+): WeeklyUniverse => ({
+  id: `universe-${weekId}-rot-${slotNumber}`,
+  weekId,
+  sourceNode: template.sourceNode,
+  nodes: template.nodes.map((node) => ({ ...node })),
+  seedEdges: template.seedEdges.map((edge) => ({ ...edge })),
+  candidateEdges: template.candidateEdges.map((edge) => ({ ...edge })),
+  criticalTargets: [...template.criticalTargets],
+  communityBudget: template.communityBudget,
+});
+
+const getRotationWeekSlot = (weekId: string): number => {
+  const weekMs = Date.parse(`${weekId}T00:00:00.000Z`);
+  const anchorMs = Date.parse(`${ROTATION_ANCHOR_MONDAY}T00:00:00.000Z`);
+  const weeksSinceAnchor = Math.round((weekMs - anchorMs) / WEEK_MS);
+  return ((weeksSinceAnchor % WEEKLY_ROTATION_TEMPLATES.length) +
+    WEEKLY_ROTATION_TEMPLATES.length) %
+    WEEKLY_ROTATION_TEMPLATES.length;
+};
+
 export const WEEKLY_UNIVERSES: WeeklyUniverse[] = [
   demoWeeklyUniverse,
   weekDec07Universe,
@@ -89,11 +128,39 @@ export const WEEKLY_UNIVERSES: WeeklyUniverse[] = [
 ];
 
 export const getWeeklyUniverseById = (id: string): WeeklyUniverse | undefined => {
-  return WEEKLY_UNIVERSES.find((universe) => universe.id === id);
+  const exact = WEEKLY_UNIVERSES.find((universe) => universe.id === id);
+  if (exact) {
+    return exact;
+  }
+  const match = ROTATED_UNIVERSE_ID_PATTERN.exec(id);
+  if (!match) {
+    return undefined;
+  }
+  const weekId = match[1];
+  if (!weekId) {
+    return undefined;
+  }
+  const resolved = getWeeklyUniverseForWeek(weekId);
+  return resolved && resolved.id === id ? resolved : undefined;
 };
 
 export const getWeeklyUniverseForWeek = (
   weekId: string
 ): WeeklyUniverse | undefined => {
-  return WEEKLY_UNIVERSES.find((universe) => universe.weekId === weekId);
+  const exact = WEEKLY_UNIVERSES.find((universe) => universe.weekId === weekId);
+  if (exact) {
+    return exact;
+  }
+  if (!isValidUtcDateString(weekId) || weekId < ROTATION_START_DATE) {
+    return undefined;
+  }
+  if (getMondayWeekIdForUtcDate(weekId) !== weekId) {
+    return undefined;
+  }
+  const slotIndex = getRotationWeekSlot(weekId);
+  const template = WEEKLY_ROTATION_TEMPLATES[slotIndex];
+  if (!template) {
+    return undefined;
+  }
+  return cloneWeeklyUniverseForWeek(template, weekId, slotIndex + 1);
 };

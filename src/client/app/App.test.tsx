@@ -222,9 +222,12 @@ describe('MYCELIUM end-to-end client workflows (FE-15.1 to FE-15.6)', () => {
 
     // Re-test repaired network -> passes!
     fireEvent.click(screen.getByRole('button', { name: 'Test the Network' }));
-    await waitFor(() =>
-      expect(screen.getByText(/Resilient Network Verified/i)).toBeTruthy()
-    );
+    await waitFor(() => {
+      const verifiedText = screen.getByText(/Resilient Network Verified/i);
+      expect(verifiedText.closest('.mycelium-win-badge')).toBeTruthy();
+      expect(verifiedText.closest('.mycelium-win-banner')).toBeTruthy();
+    });
+    expect(svg.getAttribute('data-verified')).toBe('true');
 
     // Logged-out submit shows non-blocking 401 notice while preserving draft
     fireEvent.click(screen.getByRole('button', { name: 'Submit Verified Solution' }));

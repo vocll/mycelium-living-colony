@@ -17,6 +17,8 @@ type ConnectionEdgeProps = {
   interactive: boolean;
   supportCount?: number;
   animateFailure?: boolean;
+  networkVerified?: boolean;
+  flowPaused?: boolean;
   onToggle?: (edgeId: string) => void;
 };
 
@@ -85,10 +87,20 @@ export const ConnectionEdge = ({
   interactive,
   supportCount,
   animateFailure = false,
+  networkVerified = false,
+  flowPaused = false,
   onToggle,
 }: ConnectionEdgeProps) => {
   const style = edgeAppearance(state);
   const canClick = interactive && state !== 'seed' && onToggle !== undefined;
+  const hasActiveFlow =
+    (state === 'seed' || state === 'selected' || state === 'reinforcement') &&
+    !flowPaused;
+  const flowClassName = networkVerified
+    ? 'edge-flow-pulse-verified'
+    : state === 'seed'
+      ? 'edge-flow-pulse-seed'
+      : 'edge-flow-pulse';
   const labelText =
     supportCount !== undefined && supportCount > 0
       ? `${edge.cost} · ${supportCount}v`
@@ -109,8 +121,8 @@ export const ConnectionEdge = ({
           x2={to.x}
           y2={to.y}
           stroke={style.stroke}
-          strokeOpacity={0.28}
-          strokeWidth={10}
+          strokeOpacity={networkVerified ? 0.38 : 0.28}
+          strokeWidth={networkVerified ? 12 : 10}
           strokeLinecap="round"
         />
       )}
@@ -125,6 +137,25 @@ export const ConnectionEdge = ({
         strokeDasharray={style.dashArray}
         strokeLinecap="round"
       />
+
+      {hasActiveFlow && (
+        <line
+          x1={from.x}
+          y1={from.y}
+          x2={to.x}
+          y2={to.y}
+          data-edge-flow="true"
+          stroke="var(--edge-flow)"
+          strokeOpacity={
+            state === 'seed' ? 0.56 : networkVerified ? 0.94 : 0.8
+          }
+          strokeWidth={state === 'seed' ? 1.5 : 2.1}
+          strokeDasharray={networkVerified ? '6 14' : state === 'seed' ? '3 19' : '5 17'}
+          strokeLinecap="round"
+          pointerEvents="none"
+          className={flowClassName}
+        />
+      )}
 
       {canClick && (
         <line

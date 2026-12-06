@@ -235,6 +235,7 @@ const MyceliumWorkspace = ({ view }: WorkspaceProps) => {
               failedEdgeId={failedEdgeId}
               disconnectedTargetId={disconnectedTargetId}
               animateFailure={failedEdgeId !== null}
+              networkVerified={validationResult?.valid === true}
               disabled={submission.submitting}
               title={`Daily Challenge Graph (${challenge.date})`}
               onToggleEdge={builder.tryToggleEdge}

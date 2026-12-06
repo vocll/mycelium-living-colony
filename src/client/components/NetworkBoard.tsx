@@ -21,6 +21,7 @@ type NetworkBoardProps = {
   failedEdgeId?: string | null;
   disconnectedTargetId?: string | null;
   animateFailure?: boolean;
+  networkVerified?: boolean;
   readOnly?: boolean;
   disabled?: boolean;
   title?: string;
@@ -45,6 +46,7 @@ export const NetworkBoard = ({
   failedEdgeId = null,
   disconnectedTargetId = null,
   animateFailure = false,
+  networkVerified = false,
   readOnly = false,
   disabled = false,
   title = 'Colony network graph',
@@ -56,6 +58,7 @@ export const NetworkBoard = ({
   const [selectedSourceNodeId, setSelectedSourceNodeId] = useState<string | null>(
     null
   );
+  const [flowPaused, setFlowPaused] = useState(false);
   const [dragState, setDragState] = useState<DragState | null>(null);
   const suppressClickNodeRef = useRef<string | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
@@ -235,6 +238,8 @@ export const NetworkBoard = ({
           aria-describedby={descId}
           viewBox={`0 0 ${BOARD_VIEWBOX_WIDTH} ${BOARD_VIEWBOX_HEIGHT}`}
           data-dragging={dragState?.movedFar ? 'true' : 'false'}
+          data-verified={networkVerified ? 'true' : 'false'}
+          data-flow-paused={flowPaused ? 'true' : 'false'}
           className="network-board-svg"
           onPointerMove={handleSvgPointerMove}
           onPointerUp={clearDrag}
@@ -272,6 +277,8 @@ export const NetworkBoard = ({
                     ? { supportCount: supportCounts[edge.id] }
                     : {})}
                   animateFailure={animateFailure}
+                  networkVerified={networkVerified}
+                  flowPaused={flowPaused}
                   {...(onToggleEdge ? { onToggle: onToggleEdge } : {})}
                 />
               );
@@ -302,6 +309,7 @@ export const NetworkBoard = ({
                   position={pos}
                   isSelectedSource={selectedSourceNodeId === node.id}
                   isDisconnected={disconnectedTargetId === node.id}
+                  isVerified={networkVerified}
                   interactive={interactive}
                   onActivate={handleActivateNode}
                   onPointerStart={handlePointerStart}
@@ -314,13 +322,22 @@ export const NetworkBoard = ({
         </svg>
       </div>
 
-      <figcaption className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--color-text-muted)] px-1">
-        <span>Hexagon: Source hub</span>
-        <span>Circle: Relay</span>
-        <span>Diamond: Critical target</span>
-        <span>Solid line: Seed / active</span>
-        <span>Dashed: Available</span>
-        <span>Dashed + X: Cut failure</span>
+      <figcaption className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--color-text-muted)] px-1">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span>Hexagon: Source hub</span>
+          <span>Circle: Relay</span>
+          <span>Diamond: Critical target</span>
+          <span>Solid line: Seed / active</span>
+          <span>Dashed: Available</span>
+          <span>Dashed + X: Cut failure</span>
+        </div>
+        <button
+          type="button"
+          onClick={() => setFlowPaused((prev) => !prev)}
+          className="mycelium-touch-control min-h-[32px] rounded-[var(--radius-sm)] border border-[var(--color-border-subtle)] bg-transparent px-2.5 py-1 text-xs font-medium text-[var(--color-text-muted)] hover:border-[var(--color-border)] hover:text-[var(--color-text)] cursor-pointer transition-colors"
+        >
+          {flowPaused ? 'Play pulse' : 'Pause pulse'}
+        </button>
       </figcaption>
     </figure>
   );

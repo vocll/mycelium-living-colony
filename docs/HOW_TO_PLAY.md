@@ -77,7 +77,7 @@ You can build and edit your network using whichever input feels fastest:
 | **`T`** | **`Test the Network`** | Send your current graph to the server for single-edge cut verification |
 | **`H`** | **`How to Play`** / **`Hide Guide`** | Show or hide the quick 3-step guide banner |
 
-You can also click **`Light Mode` / `Dark Mode`** in the top header at any time; your theme choice persists across both Inline Feed View and Expanded Colony view.
+You can also click **`Light Mode` / `Dark Mode`** in the top header at any time; your theme choice persists across both Inline Feed View and Expanded Colony view. Below the graph legend, **`Pause pulse`** / **`Play pulse`** lets you pause or resume the animated edge-flow pulses anytime.
 
 ---
 
@@ -183,4 +183,4 @@ Scroll to **`Weekly Stress-Test Report`** right below the leaderboard:
 | **Dec 7 – Dec 13, 2026** | `2026-12-07` | Spore Core / Canopy, Root, Moss Bridge -> Seed Vault, Water Well, Greenhouse, Archive, Beacon | Budget `10–11` (Par `8–9`) |
 | **Dec 14 – Dec 20, 2026** | `2026-12-14` | Heartwood / West & East Trunks -> Infirmary, Foundry, Granary, Observatory, Sanctuary | Budget `11` (Par `8` or `10`) |
 
-All dates switch automatically at **00:00 UTC**, giving every builder a clean daily board each UTC day and a fresh cooperative weekly vote each Monday UTC.
+All dates switch automatically at **00:00 UTC**, giving every builder a clean daily board each UTC day and a fresh cooperative weekly vote each Monday UTC. Past **`2026-12-20` UTC**, boards and Monday-anchored weekly colonies rotate deterministically across the Week 2 and Week 3 curated templates indefinitely.

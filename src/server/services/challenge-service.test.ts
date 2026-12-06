@@ -40,10 +40,36 @@ describe('challenge-service authoritative retrieval', () => {
     expect(dec07Service.getCurrentWeeklyUniverse().weekId).toBe('2026-12-07');
   });
 
+  it('resolves rotated daily challenges and weekly universes seamlessly past 2026-12-20', () => {
+    const dec21Service = createChallengeService(
+      curatedChallengeCatalog,
+      () => new Date('2026-12-21T08:00:00.000Z')
+    );
+    const dec21Challenge = dec21Service.getTodayChallenge();
+    const dec21Universe = dec21Service.getCurrentWeeklyUniverse();
+    expect(dec21Challenge.id).toBe('daily-2026-12-21');
+    expect(dec21Challenge.weekId).toBe('2026-12-21');
+    expect(dec21Challenge.weeklyUniverseId).toBe(dec21Universe.id);
+    expect(dec21Service.getChallengeById('daily-2026-12-21')).toEqual(
+      dec21Challenge
+    );
+
+    const jan01Service = createChallengeService(
+      curatedChallengeCatalog,
+      () => new Date('2027-01-01T15:00:00.000Z')
+    );
+    const jan01Challenge = jan01Service.getTodayChallenge();
+    const jan01Universe = jan01Service.getCurrentWeeklyUniverse();
+    expect(jan01Challenge.id).toBe('daily-2027-01-01');
+    expect(jan01Challenge.weekId).toBe('2026-12-28');
+    expect(jan01Universe.id).toBe('universe-2026-12-28-rot-2');
+    expect(jan01Challenge.weeklyUniverseId).toBe(jan01Universe.id);
+  });
+
   it('rejects missing daily challenges, missing universes, and corrupted schemas cleanly', () => {
     const missingDateService = createChallengeService(
       curatedChallengeCatalog,
-      () => new Date('2027-01-01T00:00:00.000Z')
+      () => new Date('2026-12-03T00:00:00.000Z')
     );
     expect(() => missingDateService.getTodayChallenge()).toThrowError(
       ChallengeServiceError

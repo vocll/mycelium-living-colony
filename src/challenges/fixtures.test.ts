@@ -56,4 +56,35 @@ describe('weekly universes and curated daily challenges', () => {
       expect(outcome.ok, `${universe.id}`).toBe(true);
     }
   });
+
+  it('deterministically rotates daily challenges and weekly universes past Dec 20, 2026', () => {
+    const dec21 = getCuratedChallengeByDate('2026-12-21');
+    const dec21ById = getCuratedChallengeById('daily-2026-12-21');
+    const weekDec21 = getWeeklyUniverseForWeek('2026-12-21');
+    expect(dec21).toBeDefined();
+    expect(dec21ById).toEqual(dec21);
+    expect(dec21?.weekId).toBe('2026-12-21');
+    expect(dec21?.weeklyUniverseId).toBe('universe-2026-12-21-rot-1');
+    expect(weekDec21?.id).toBe('universe-2026-12-21-rot-1');
+    expect(getWeeklyUniverseById('universe-2026-12-21-rot-1')).toEqual(
+      weekDec21
+    );
+    expect(getWeeklyUniverseById('universe-2026-12-21-rot-2')).toBeUndefined();
+    expect(getWeeklyUniverseForWeek('2026-12-22')).toBeUndefined();
+    expect(getCuratedChallengeByDate('2026-12-03')).toBeUndefined();
+
+    const jan01 = getCuratedChallengeByDate('2027-01-01');
+    const weekDec28 = getWeeklyUniverseForWeek('2026-12-28');
+    expect(jan01?.id).toBe('daily-2027-01-01');
+    expect(jan01?.weekId).toBe('2026-12-28');
+    expect(jan01?.weeklyUniverseId).toBe('universe-2026-12-28-rot-2');
+    expect(weekDec28?.id).toBe('universe-2026-12-28-rot-2');
+
+    if (dec21 && jan01 && weekDec21 && weekDec28) {
+      expect(validateChallengeSchema(dec21).ok).toBe(true);
+      expect(validateChallengeSchema(jan01).ok).toBe(true);
+      expect(validateWeeklyUniverseSchema(weekDec21).ok).toBe(true);
+      expect(validateWeeklyUniverseSchema(weekDec28).ok).toBe(true);
+    }
+  });
 });

@@ -1,9 +1,19 @@
+import {
+  getMondayWeekIdForUtcDate,
+  isValidUtcDateString,
+} from '../shared/challenge-schema';
 import type { NetworkChallenge, NetworkEdge, NetworkNode } from '../shared/types';
 import { demoDailyChallenge, demoNodes } from './fixtures/demo-fixture';
-import { getWeeklyUniverseForWeek } from './weekly-universes';
+import {
+  ROTATION_ANCHOR_MONDAY,
+  ROTATION_START_DATE,
+  getWeeklyUniverseForWeek,
+} from './weekly-universes';
 
 export const CHALLENGE_PACK_VERSION = 'v2';
 export const DAILY_FIXTURE_SOURCE = 'curated';
+const DAY_MS = 86_400_000;
+const DAILY_ID_PATTERN = /^daily-(\d{4}-\d{2}-\d{2})$/;
 
 const dec07Universe = getWeeklyUniverseForWeek('2026-12-07');
 const dec14Universe = getWeeklyUniverseForWeek('2026-12-14');
@@ -304,6 +314,50 @@ const dec14ToDec20Challenges: NetworkChallenge[] = week3Dates.map((date, index) 
   ]);
 });
 
+const buildRotatedChallengeForDate = (
+  date: string
+): NetworkChallenge | undefined => {
+  if (!isValidUtcDateString(date) || date < ROTATION_START_DATE) {
+    return undefined;
+  }
+  const weekId = getMondayWeekIdForUtcDate(date);
+  const universe = getWeeklyUniverseForWeek(weekId);
+  if (!universe) {
+    return undefined;
+  }
+  const dateMs = Date.parse(`${date}T00:00:00.000Z`);
+  const anchorMs = Date.parse(`${ROTATION_ANCHOR_MONDAY}T00:00:00.000Z`);
+  const daysSinceAnchor = Math.round((dateMs - anchorMs) / DAY_MS);
+  const weekOffset = Math.floor(daysSinceAnchor / 7);
+  const dayIndex = daysSinceAnchor % 7;
+  const weekBoards =
+    weekOffset % 2 === 0 ? dec07ToDec13Challenges : dec14ToDec20Challenges;
+  const template = weekBoards[dayIndex];
+  if (!template) {
+    return undefined;
+  }
+
+  return {
+    id: `daily-${date}`,
+    date,
+    weekId: universe.weekId,
+    weeklyUniverseId: universe.id,
+    sourceNode: template.sourceNode,
+    nodes: template.nodes.map((node) => ({ ...node })),
+    seedEdges: template.seedEdges.map((edge) => ({ ...edge })),
+    candidateEdges: template.candidateEdges.map((edge) => ({
+      ...edge,
+      id: edge.id.startsWith(template.date)
+        ? `${date}${edge.id.slice(template.date.length)}`
+        : `${date}-${edge.id}`,
+    })),
+    criticalTargets: [...template.criticalTargets],
+    individualBudget: template.individualBudget,
+    communityBudget: universe.communityBudget,
+    parCost: template.parCost,
+  };
+};
+
 export const CURATED_DAILY_CHALLENGES: NetworkChallenge[] = [
   dec04Challenge,
   demoDailyChallenge,
@@ -315,13 +369,27 @@ export const CURATED_DAILY_CHALLENGES: NetworkChallenge[] = [
 export const getCuratedChallengeByDate = (
   date: string
 ): NetworkChallenge | undefined => {
-  return CURATED_DAILY_CHALLENGES.find((challenge) => challenge.date === date);
+  const exact = CURATED_DAILY_CHALLENGES.find(
+    (challenge) => challenge.date === date
+  );
+  if (exact) {
+    return exact;
+  }
+  return buildRotatedChallengeForDate(date);
 };
 
 export const getCuratedChallengeById = (
   id: string
 ): NetworkChallenge | undefined => {
-  return CURATED_DAILY_CHALLENGES.find((challenge) => challenge.id === id);
+  const exact = CURATED_DAILY_CHALLENGES.find(
+    (challenge) => challenge.id === id
+  );
+  if (exact) {
+    return exact;
+  }
+  const match = DAILY_ID_PATTERN.exec(id);
+  const date = match?.[1];
+  return date ? getCuratedChallengeByDate(date) : undefined;
 };
 
 export const getNodeListCopy = (nodes: NetworkNode[]): NetworkNode[] =>

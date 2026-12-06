@@ -122,6 +122,7 @@ export const CommunityColony = ({
         selectedEdgeIds={colony.selectedEdgeIds}
         reinforcementEdgeIds={colony.selectedEdgeIds}
         supportCounts={supportCounts}
+        networkVerified={vulnerability === 0}
         readOnly={true}
         title={`Weekly Colony Network (${universe.weekId})`}
         description={`Read-only shared subreddit colony graph at version ${colony.version} with ${colony.selectedEdgeIds.length} active community reinforcements and vulnerability ${vulnerability ?? 0}.`}

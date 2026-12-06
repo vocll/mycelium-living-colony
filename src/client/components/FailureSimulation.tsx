@@ -77,19 +77,25 @@ export const FailureSimulation = ({
           data-reduced-motion={reducedMotion ? 'true' : 'false'}
           className={`mt-3 rounded-[var(--radius-md)] border p-3 ${
             validationResult.valid
-              ? 'border-[var(--color-success)] bg-[var(--color-surface-raised)]'
+              ? 'border-[var(--color-success)] bg-[var(--color-surface-raised)] mycelium-win-banner'
               : 'border-[var(--color-error)] bg-[var(--color-surface-raised)]'
           }`}
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <StatusBadge
-              tone={validationResult.valid ? 'success' : 'error'}
-              label={
-                validationResult.valid
-                  ? 'Resilient Network Verified'
-                  : 'Cut Vulnerability Found'
+            <span
+              className={
+                validationResult.valid ? 'inline-flex mycelium-win-badge' : 'inline-flex'
               }
-            />
+            >
+              <StatusBadge
+                tone={validationResult.valid ? 'success' : 'error'}
+                label={
+                  validationResult.valid
+                    ? 'Resilient Network Verified'
+                    : 'Cut Vulnerability Found'
+                }
+              />
+            </span>
             <span className="text-xs text-[var(--color-text-muted)]">
               Server Cost: {validationResult.totalCost} / {challenge.individualBudget}
             </span>

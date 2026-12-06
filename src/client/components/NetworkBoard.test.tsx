@@ -123,4 +123,34 @@ describe('NetworkBoard, layout & controls (FE-05, FE-06)', () => {
     expect(onUndo).toHaveBeenCalledTimes(1);
     expect(onReset).toHaveBeenCalledTimes(1);
   });
+
+  it('renders animated flow filaments on active edges, verified win rings, and supports Pause/Play pulse', () => {
+    const { container } = render(
+      <NetworkBoard
+        nodes={boardChallenge.nodes}
+        seedEdges={boardChallenge.seedEdges}
+        candidateEdges={boardChallenge.candidateEdges}
+        selectedEdgeIds={['e-a-t1', 'e-b-t1']}
+        networkVerified={true}
+      />
+    );
+
+    const svg = screen.getByRole('img');
+    expect(svg.getAttribute('data-verified')).toBe('true');
+    expect(svg.getAttribute('data-flow-paused')).toBe('false');
+    // Seed edges (2) + selected active edges (2) have flow pulses; unchosen available (2) do not
+    expect(container.querySelectorAll('[data-edge-flow="true"]')).toHaveLength(4);
+    // Source hub + 2 critical targets get verified win rings
+    expect(
+      container.querySelectorAll('[data-node-verified-ring="true"]')
+    ).toHaveLength(3);
+
+    const pauseButton = screen.getByRole('button', { name: 'Pause pulse' });
+    expect(pauseButton.getAttribute('aria-pressed')).toBeNull();
+    fireEvent.click(pauseButton);
+
+    expect(svg.getAttribute('data-flow-paused')).toBe('true');
+    expect(container.querySelectorAll('[data-edge-flow="true"]')).toHaveLength(0);
+    expect(screen.getByRole('button', { name: 'Play pulse' })).toBeTruthy();
+  });
 });

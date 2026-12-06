@@ -33,6 +33,24 @@ export const isValidUtcDateString = (value: unknown): value is string => {
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 };
 
+/**
+ * Resolves the Monday-anchored UTC week ID (YYYY-MM-DD) for a validated UTC date string.
+ */
+export const getMondayWeekIdForUtcDate = (date: string): string => {
+  if (!isValidUtcDateString(date)) {
+    throw new Error(`Invalid UTC date string: ${date}`);
+  }
+  const parsed = new Date(`${date}T00:00:00.000Z`);
+  const day = parsed.getUTCDay();
+  const daysSinceMonday = (day + 6) % 7;
+  const mondayMs = Date.UTC(
+    parsed.getUTCFullYear(),
+    parsed.getUTCMonth(),
+    parsed.getUTCDate() - daysSinceMonday
+  );
+  return new Date(mondayMs).toISOString().slice(0, 10);
+};
+
 const isNodeKind = (value: unknown): value is NodeKind => {
   return value === 'source' || value === 'target' || value === 'relay';
 };

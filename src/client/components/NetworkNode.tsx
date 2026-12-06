@@ -7,6 +7,7 @@ type NetworkNodeProps = {
   position: Point;
   isSelectedSource: boolean;
   isDisconnected: boolean;
+  isVerified?: boolean;
   interactive: boolean;
   onActivate: (nodeId: string) => void;
   onPointerStart?: (nodeId: string, event: PointerEvent<SVGGElement>) => void;
@@ -30,6 +31,7 @@ export const NetworkNode = ({
   position,
   isSelectedSource,
   isDisconnected,
+  isVerified = false,
   interactive,
   onActivate,
   onPointerStart,
@@ -119,6 +121,18 @@ export const NetworkNode = ({
     >
       {/* Minimum >= 44px touch/click target hit surface */}
       <circle r={26} fill="transparent" />
+
+      {isVerified && !isDisconnected && node.kind !== 'relay' && (
+        <circle
+          r={24}
+          fill="none"
+          stroke="var(--color-primary)"
+          strokeWidth={1.75}
+          data-node-verified-ring="true"
+          className="node-verified-ring"
+          pointerEvents="none"
+        />
+      )}
 
       {isSelectedSource && (
         <circle

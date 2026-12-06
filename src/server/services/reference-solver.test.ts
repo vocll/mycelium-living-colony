@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { CURATED_DAILY_CHALLENGES } from '../../challenges/daily-challenges';
+import {
+  CURATED_DAILY_CHALLENGES,
+  getCuratedChallengeByDate,
+} from '../../challenges/daily-challenges';
 import {
   DEMO_FRAGILE_SELECTION,
   DEMO_VALID_SELECTION,
@@ -102,6 +105,25 @@ describe('reference-solver (BE-05.1)', () => {
         `${challenge.id}: ${check.errors.join('; ')}`
       ).toBe(true);
       expect(check.solverSummary?.solvable).toBe(true);
+      expect(check.solverSummary?.bestCost).toBe(challenge.parCost);
+    }
+  });
+
+  it('verifies a full 14-day rotated post-Dec-20 cycle stays solver-verified (BE-05.4)', () => {
+    const startMs = Date.parse('2026-12-21T00:00:00.000Z');
+    for (let dayOffset = 0; dayOffset < 14; dayOffset++) {
+      const date = new Date(startMs + dayOffset * 86_400_000)
+        .toISOString()
+        .slice(0, 10);
+      const challenge = getCuratedChallengeByDate(date);
+      expect(challenge, date).toBeDefined();
+      if (!challenge) continue;
+      const check = verifyCuratedChallenge(challenge, {
+        requireMultipleMinimalSolutions: true,
+      });
+      expect(check.valid, `${challenge.id}: ${check.errors.join('; ')}`).toBe(
+        true
+      );
       expect(check.solverSummary?.bestCost).toBe(challenge.parCost);
     }
   });

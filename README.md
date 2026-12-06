@@ -38,7 +38,7 @@ See the full illustrated rules, shortcuts, walkthrough, and strategy tips in [do
 - **Frontend:** React 19, TypeScript (`strict`, zero non-const type casts), Vite 8, custom CSS design tokens & SVG board (`WCAG AA` contrast, `prefers-reduced-motion`, `forced-colors`)
 - **Backend:** Hono 4 (`@hono/node-server`), Devvit Redis (per-installation namespace), deterministic BFS/DFS resilience engine & bounded subset optimiser
 - **Testing:** Vitest 4, `@devvit/test` (`RedisMock`), React Testing Library + jsdom
-- **Zero Runtime AI / External Databases:** All 17 daily boards (Dec 4–20, 2026 UTC) and 3 weekly universes (`src/challenges/`) are author-curated and verified offline with `reference-solver.ts`.
+- **Zero Runtime AI / External Databases:** All 17 daily boards (Dec 4–20, 2026 UTC) and 3 weekly universes (`src/challenges/`) are author-curated and verified offline with `reference-solver.ts`, with deterministic Monday-anchored rotation past `2026-12-20` UTC so daily puzzles and weekly colonies stay live continuously during late judging.
 
 ## Project Structure
 

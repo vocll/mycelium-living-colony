@@ -25,9 +25,9 @@ Networks often look healthy right up until a single link breaks. **MYCELIUM — 
 5. **Honest Outcome Reporting:** Accepted contributions clearly distinguish vote tally changes, active graph changes, and real changes in measured vulnerability `V(G)`.
 
 ### How We Built It
-- **Frontend:** React 19, TypeScript, Vite 8, bespoke adaptive Light & Dark mycology SVG board (`1000x560` viewBox, `light-dark()` + `Light Mode / Dark Mode` header toggle), WCAG AA contrast tokens across both themes, keyboard navigation (`u`/`r`/`t`/`h`/`Escape`), `prefers-reduced-motion`, and `forced-colors` support.
+- **Frontend:** React 19, TypeScript, Vite 8, bespoke adaptive Light & Dark mycology SVG board (`1000x560` viewBox, `light-dark()` + `Light Mode / Dark Mode` header toggle, active-edge flow pulses with accessible `Pause pulse` toggle, and verified-win spore halo micro-animations), WCAG AA contrast tokens across both themes, keyboard navigation (`u`/`r`/`t`/`h`/`Escape`), `prefers-reduced-motion`, and `forced-colors` support.
 - **Backend:** Hono 4 on `@devvit/web@0.15.6`, installation-namespaced Devvit Redis, strict request validation, UUID idempotency, watched optimistic transactions (optimiser runs cleanly outside Redis transactions), and zero-username privacy isolation (`You` / `Builder #N`).
-- **Deterministic Design:** Zero runtime AI/LLM calls and zero external databases; curated challenges are offline solver-verified (`reference-solver.ts`).
+- **Deterministic Design:** Zero runtime AI/LLM calls and zero external databases; curated challenges (`Dec 4–20, 2026` UTC) plus deterministic post-`2026-12-20` Monday-anchored schedule rotation are verified offline (`reference-solver.ts`).
 - **Metric Disclaimer:** `V(G)` measures `(active edge, critical target)` cut vulnerability for gameplay only and is not a real-world infrastructure reliability certification.
 
 ---
@@ -60,7 +60,7 @@ Required real screenshots (`SUB-10`):
 
 ## 5. Manual Release, Playtest & Devpost Execution Steps (`DEP-06`–`DEP-12`, `SUB-03`, `SUB-05`–`SUB-07`, `SUB-12`–`SUB-16`)
 
-1. Authenticate CLI & confirm identity (if uploading further code edits; **`mycelium-living-clny@0.0.4`** is already live on **`r/mycelium_living_c_dev`**):
+1. Authenticate CLI & confirm identity (if uploading further code edits; **`mycelium-living-clny@0.0.5`** is already live on **`r/mycelium_living_c_dev`**):
    ```bash
    npx devvit login
    npx devvit whoami
@@ -71,7 +71,7 @@ Required real screenshots (`SUB-10`):
    ```
 3. Commit release candidate (`git add ... && git commit -m "release: MYCELIUM hackathon candidate"`) and optionally tag (`git tag v1.0.0-rc1`).
 4. Upload to Reddit Devvit (**do not run `npx devvit publish`** unless rules explicitly request public review):
-   - **Deployed App Listing:** https://developers.reddit.com/apps/mycelium-living-clny (`mycelium-living-clny@0.0.4`)
+   - **Deployed App Listing:** https://developers.reddit.com/apps/mycelium-living-clny (`mycelium-living-clny@0.0.5`)
    - **Deployed Playtest Subreddit:** https://www.reddit.com/r/mycelium_living_c_dev *(ensure Community Type is set to **Public** under Mod Tools before judging)*
    - **Live Interactive Post:** https://www.reddit.com/r/mycelium_living_c_dev/comments/1yd0mcu/mycelium_build_a_network_that_survives_the_cut/
 5. Open the live post from a non-team / logged-out browser (`mobile app`, `mobile web`, `desktop web`) to verify unrestricted judge access (`TEST-09`, `DEP-12`).
