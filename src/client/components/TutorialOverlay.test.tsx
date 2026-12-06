@@ -9,6 +9,12 @@ import {
   getTutorialFrameState,
 } from './tutorial-timeline';
 
+const mockRequestExpandedMode = vi.fn();
+
+vi.mock('@devvit/web/client', () => ({
+  requestExpandedMode: (...args: unknown[]) => mockRequestExpandedMode(...args),
+}));
+
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
@@ -127,6 +133,9 @@ describe('Animated How it works player (TutorialOverlay & timeline)', () => {
     expect(screen.getByText(TUTORIAL_STEPS[0]!.title)).toBeTruthy();
 
     // Close dialog fires onDismiss cleanly
+    fireEvent.click(screen.getByRole('button', { name: 'Open Full Guide' }));
+    expect(mockRequestExpandedMode).toHaveBeenCalledWith(expect.any(MouseEvent), 'guide');
+
     fireEvent.click(screen.getByRole('button', { name: 'Close tutorial' }));
     expect(onDismiss).toHaveBeenCalledTimes(1);
   });

@@ -150,7 +150,11 @@ describe('Design system WCAG contrast, reduced-motion, assets & HTML compliance 
       resolve(repoRoot, 'src/client/game.html'),
       'utf8'
     );
-    for (const html of [splashHtml, gameHtml]) {
+    const guideHtml = readFileSync(
+      resolve(repoRoot, 'src/client/guide.html'),
+      'utf8'
+    );
+    for (const html of [splashHtml, gameHtml, guideHtml]) {
       expect(html).toContain('<meta name="color-scheme" content="light dark" />');
       expect(html).toContain('href="/favicon.svg"');
       expect(html).not.toContain('user-scalable=no');

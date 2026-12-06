@@ -1,4 +1,5 @@
 import { type CSSProperties, type KeyboardEvent, useEffect, useId, useRef, useState } from 'react';
+import { requestExpandedMode } from '@devvit/web/client';
 import {
   type TutorialPoint,
   type TutorialPointerHintTone,
@@ -1334,9 +1335,20 @@ const TutorialPlayer = ({ onDismiss }: TutorialPlayerProps) => {
           })}
         </div>
 
-        <p className="border-t border-[var(--color-border-subtle)] pt-2 text-center text-[11px] text-[var(--color-text-muted)]">
-          Keys: U undo · R reset · T test · H guide · Space play/pause · Esc close
-        </p>
+        <div className="border-t border-[var(--color-border-subtle)] pt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--color-text-muted)]">
+          <span>
+            Keys: U undo · R reset · T test · H guide · Space play/pause · Esc close
+          </span>
+          <button
+            type="button"
+            onClick={(event) => {
+              void requestExpandedMode(event.nativeEvent, 'guide');
+            }}
+            className="text-[var(--color-primary)] font-semibold hover:underline cursor-pointer bg-transparent border-0 p-0"
+          >
+            Open Full Guide
+          </button>
+        </div>
       </div>
     </div>
   );

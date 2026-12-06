@@ -42,12 +42,12 @@ See the full illustrated rules, shortcuts, walkthrough, and strategy tips in [do
 
 ## Project Structure
 
-- `src/client/` — React UI, SVG network board, design-system CSS tokens (`src/client/styles/`), entrypoints (`splash.html`, `game.html`)
+- `src/client/` — React UI, SVG network board, design-system CSS tokens (`src/client/styles/`), entrypoints (`splash.html`, `game.html`, `guide.html`)
 - `src/server/` — Hono routes (`/api/challenge/*`, `/api/game/*`, `/api/community/*`, `/api/leaderboard`), validation, Redis repository, resilience engine, optimiser, privacy service
 - `src/shared/` — Shared TypeScript types, API contracts, constants, and Redis key builders
 - `src/challenges/` — Solver-verified curated daily/weekly datasets and demo fixture (`src/challenges/fixtures/demo-fixture.ts`)
 - `tests/` — Full-stack UI + Hono + RedisMock integration tests (`tests/full-stack.integration.test.tsx`)
-- `docs/` — [HOW_TO_PLAY.md](./docs/HOW_TO_PLAY.md), [TEAMMATE_GUIDE_AND_DEMO_SCRIPT.md](./docs/TEAMMATE_GUIDE_AND_DEMO_SCRIPT.md), [SMOKE_AND_DEMO_GUIDE.md](./docs/SMOKE_AND_DEMO_GUIDE.md), [EVIDENCE_LOG.md](./docs/EVIDENCE_LOG.md), and [DEVPOST_SUBMISSION.md](./docs/DEVPOST_SUBMISSION.md)
+- `docs/` — [HOW_TO_PLAY.md](./docs/HOW_TO_PLAY.md), [DEVELOPER_GUIDE.md](./docs/DEVELOPER_GUIDE.md), [TEAMMATE_GUIDE_AND_DEMO_SCRIPT.md](./docs/TEAMMATE_GUIDE_AND_DEMO_SCRIPT.md), [SMOKE_AND_DEMO_GUIDE.md](./docs/SMOKE_AND_DEMO_GUIDE.md), [EVIDENCE_LOG.md](./docs/EVIDENCE_LOG.md), and [DEVPOST_SUBMISSION.md](./docs/DEVPOST_SUBMISSION.md)
 - `public/` — Original `favicon.svg` and asset rights register ([public/assets/README.md](./public/assets/README.md))
 
 ## Local Setup & Verification

@@ -164,6 +164,7 @@ describe('MYCELIUM end-to-end client workflows (FE-15.1 to FE-15.6)', () => {
     expect(screen.getByText('How MYCELIUM Works')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Close tutorial' }));
     expect(screen.queryByText('How MYCELIUM Works')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Full Guide' }));
 
     // Theme toggle switches color-scheme meta cleanly between dark and light
     const themeToggle = screen.getByRole('button', {

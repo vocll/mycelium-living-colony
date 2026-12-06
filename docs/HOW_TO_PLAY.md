@@ -2,7 +2,8 @@
 
 > **Tagline:** *Build a network that survives the cut.*  
 > **Play Live on Reddit:** https://www.reddit.com/r/mycelium_living_c_dev/comments/1yd0mcu/mycelium_build_a_network_that_survives_the_cut/  
-> **Related Docs:** [`TEAMMATE_GUIDE_AND_DEMO_SCRIPT.md`](TEAMMATE_GUIDE_AND_DEMO_SCRIPT.md) · [`DEVPOST_SUBMISSION.md`](DEVPOST_SUBMISSION.md) · [`README.md`](../README.md)
+> **In-Game Reference:** Click **`Full Guide`** in the game header (or inside **`How it works`**) to open the built-in Field Manual right inside Reddit.  
+> **Related Docs:** [`DEVELOPER_GUIDE.md`](DEVELOPER_GUIDE.md) · [`TEAMMATE_GUIDE_AND_DEMO_SCRIPT.md`](TEAMMATE_GUIDE_AND_DEMO_SCRIPT.md) · [`DEVPOST_SUBMISSION.md`](DEVPOST_SUBMISSION.md) · [`README.md`](../README.md)
 
 ---
 

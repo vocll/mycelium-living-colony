@@ -2,8 +2,8 @@
 
 > **Start Here If You Have Never Seen Devvit, MYCELIUM, or This Repo Before.**
 >
-> - **Ready-to-Record Live Demo (Recommended — Zero Redeploy Needed):** The `v0.0.9` build is already uploaded and live on Reddit at https://www.reddit.com/r/mycelium_living_c_dev/comments/1yd0mcu/mycelium_build_a_network_that_survives_the_cut/. **You can use this live post directly for your demo recording, Devpost screenshots, and Interactive Post link** without installing Devvit CLI or deploying a new app first *(just switch `r/mycelium_living_c_dev` from **Private** to **Public** under Mod Tools — see **Section 5**, and follow the 1st-Place Recording Playbook in **Section 6**)*.
-> - **Live Devvit App Listing (`v0.0.9`):** https://developers.reddit.com/apps/mycelium-living-clny
+> - **Ready-to-Record Live Demo (Recommended — Zero Redeploy Needed):** The `v0.0.10` build is already uploaded and live on Reddit at https://www.reddit.com/r/mycelium_living_c_dev/comments/1yd0mcu/mycelium_build_a_network_that_survives_the_cut/. **You can use this live post directly for your demo recording, Devpost screenshots, and Interactive Post link** without installing Devvit CLI or deploying a new app first *(just switch `r/mycelium_living_c_dev` from **Private** to **Public** under Mod Tools — see **Section 5**, and follow the 1st-Place Recording Playbook in **Section 6**)*.
+> - **Live Devvit App Listing (`v0.0.10`):** https://developers.reddit.com/apps/mycelium-living-clny
 > - **Playtest Subreddit (`< 200` members):** https://www.reddit.com/r/mycelium_living_c_dev *(verify it is switched to **Public** before recording/judging — see **Section 5**!)*
 > - **Live Interactive Game Post:** https://www.reddit.com/r/mycelium_living_c_dev/comments/1yd0mcu/mycelium_build_a_network_that_survives_the_cut/
 > - **Related Docs:** [`HOW_TO_PLAY.md`](HOW_TO_PLAY.md) · [`DEVPOST_SUBMISSION.md`](DEVPOST_SUBMISSION.md) · [`SMOKE_AND_DEMO_GUIDE.md`](SMOKE_AND_DEMO_GUIDE.md) · [`EVIDENCE_LOG.md`](EVIDENCE_LOG.md) · [`README.md`](../README.md)
@@ -21,8 +21,8 @@ If you have never built a Reddit Devvit app before, read this quick lookup first
 | **Hono** | Fast, lightweight TypeScript web API router (like Express/FastAPI) running serverless inside Devvit (`src/server/`). | Handles `/api/challenge/*`, `/api/game/*`, `/api/community/*`, and `/api/leaderboard` with strict schema validation. |
 | **Devvit Redis** | Per-installation isolated key-value/hash/sorted-set store built into Reddit's backend (`mycelium:v2:...`). | Stores daily best solves, tie-broken leaderboards, 1-per-week user contribution locks, aggregate edge vote counts, colony state, and stress reports — strictly isolated per subreddit. |
 | **`V(G)` (Vulnerability Metric)** | Our graph-puzzle metric counting how many `(active edge, critical target)` pairs fail reachability when that edge is removed. | Measures colony resilience honestly (`V = 2 -> V = 1` when `e-a-t5` backs up `Shelter`). It is a game metric, not real-world infrastructure certification. |
-| **Playtest (`r/mycelium_living_c_dev`)** | A `< 200`-subscriber test subreddit hosted by Devvit where unpublished/hackathon apps are installed and run live on Reddit. | Hosts `v0.0.9` of `mycelium-living-clny` with `Devvit Admin Helper App` installed alongside it. |
-| **Vitest + `@devvit/test`** | Automated test runner + official Reddit `RedisMock` test harness (`tests/` & `src/**/*.test.ts(x)`). | Runs **38 test files / 118 tests** end-to-end across graph math, Hono routes, React UI, drag-and-connect board physics, animated tutorial timeline, WCAG contrast, post-`Dec 20` date rotation, and Redis concurrency. |
+| **Playtest (`r/mycelium_living_c_dev`)** | A `< 200`-subscriber test subreddit hosted by Devvit where unpublished/hackathon apps are installed and run live on Reddit. | Hosts `v0.0.10` of `mycelium-living-clny` with `Devvit Admin Helper App` installed alongside it. |
+| **Vitest + `@devvit/test`** | Automated test runner + official Reddit `RedisMock` test harness (`tests/` & `src/**/*.test.ts(x)`). | Runs **39 test files / 121 tests** end-to-end across graph math, Hono routes, React UI, drag-and-connect board physics, animated tutorial timeline, in-game `GuidePage`, WCAG contrast, post-`Dec 20` date rotation, and Redis concurrency. |
 
 ---
 
@@ -59,7 +59,7 @@ A network can look completely connected on paper and still be fragile: if a sing
 ## 2. Walkthrough of Screens & Controls (What You Will Show on Screen)
 
 ### A. Inline Feed View (`splash.html` — directly inside the Reddit Post)
-1. **Header Bar:** App brand (`MYCELIUM — THE LIVING COLONY`), `Inline Feed View` badge, **`Light Mode / Dark Mode`** theme switch, **`How it works`** animated tutorial toggle (starts collapsed cleanly; opens a calm `32s` 6-step visual beginner walkthrough with `0.75x / 1x` speed control, scrubber & step controls), and green **`Open Full Colony`** CTA button.
+1. **Header Bar:** App brand (`MYCELIUM — THE LIVING COLONY`), `Inline Feed View` badge, **`Light Mode / Dark Mode`** theme switch, **`How it works`** animated tutorial toggle (starts collapsed cleanly; opens a calm `32s` 6-step visual beginner walkthrough with `0.75x / 1x` speed control, scrubber & step controls), **`Full Guide`** (`guide.html` full-screen Field Manual explaining every system + link to `docs/DEVELOPER_GUIDE.md`), and green **`Open Full Colony`** CTA button.
 2. **Challenge Card (`Daily Network Challenge`):** UTC date badge (`UTC YYYY-MM-DD`), `Week`, **`PAR COST`** (`10`), **`MAX BUDGET`** (`10`), `Budget Used: X / 10` progress bar, SVG network graph (Hexagon = Source Hub `S`, Circles = Relays `A/B`, Diamonds = Targets `T1–T5`), **Undo** (`U`), **Reset** (`R`), and **`Test the Network`** (`T`).
 3. **Failure / Verification Banners:**
    - **Fragile fail:** Red **`Cut Vulnerability Found`** panel naming the exact failed edge (`e-b-t5`) and stranded target (`Shelter`), while marking `e-b-t5` in dashed red (`X 1`) and `T5` with `!` on the graph.
@@ -128,11 +128,11 @@ npm run build
 ### Expected Passing Output (`Stage 8 Verified Baseline`)
 - `npm run test:types` -> `0` TypeScript errors
 - `npm run lint` -> `0` ESLint errors
-- `npm test` -> **`38` test files / `118` tests passed** (includes UI + Hono + `RedisMock` full-stack tests, magnetic drag-and-connect board tests, solver verification for all `17` curated daily boards Dec 4–20 + rotated post-`Dec 20` 14-day cycle, edge-flow & `32s` 6-step animated tutorial tests, and WCAG AA contrast audits for both Light and Dark themes)
+- `npm test` -> **`39` test files / `121` tests passed** (includes UI + Hono + `RedisMock` full-stack tests, magnetic drag-and-connect board tests, solver verification for all `17` curated daily boards Dec 4–20 + rotated post-`Dec 20` 14-day cycle, edge-flow & `32s` 6-step animated tutorial tests, `GuidePage` / `guide.html` tests, and WCAG AA contrast audits for both Light and Dark themes)
 - `npm run build` -> Vite builds `dist/client/` and `dist/server/index.cjs` (`~205ms`)
 
 ### Optional: Only If You Need to Upload Changes to Devvit
-*(Not required if `v0.0.9` already works as-is and only docs/`README.md` are edited!)*
+*(Not required if `v0.0.10` already works as-is and only docs/`README.md` are edited!)*
 ```zsh
 npx devvit login
 npx devvit whoami
@@ -145,7 +145,7 @@ npx devvit install r/mycelium_living_c_dev mycelium-living-clny@latest
 
 ## 5. Pre-Flight Checklist BEFORE Hitting Record (`5 Minutes`)
 
-> **Already Deployed:** You can use the live `v0.0.9` Reddit post directly for your demo recording and screenshots (`https://www.reddit.com/r/mycelium_living_c_dev/comments/1yd0mcu/mycelium_build_a_network_that_survives_the_cut/`). No local Devvit build or redeploy is needed unless you edit app code.
+> **Already Deployed:** You can use the live `v0.0.10` Reddit post directly for your demo recording and screenshots (`https://www.reddit.com/r/mycelium_living_c_dev/comments/1yd0mcu/mycelium_build_a_network_that_survives_the_cut/`). No local Devvit build or redeploy is needed unless you edit app code.
 
 Complete these 4 steps first so zero issues block judging later:
 
@@ -166,7 +166,7 @@ Complete these 4 steps first so zero issues block judging later:
 
 ## 6. First-Prize Demo Production Playbook (`Target: 55s`, Strict Limit `< 60s`)
 
-> **Already Deployed — Record Directly on the Live Reddit Post:** Unless you made new code edits that need a fresh upload, do **not** waste time redeploying. Record directly on the live `v0.0.9` Interactive Post:
+> **Already Deployed — Record Directly on the Live Reddit Post:** Unless you made new code edits that need a fresh upload, do **not** waste time redeploying. Record directly on the live `v0.0.10` Interactive Post:
 > `https://www.reddit.com/r/mycelium_living_c_dev/comments/1yd0mcu/mycelium_build_a_network_that_survives_the_cut/`
 > Just confirm `r/mycelium_living_c_dev` is switched to **Public** first (Section 5).
 

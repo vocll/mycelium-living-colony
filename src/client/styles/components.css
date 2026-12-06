@@ -41,7 +41,14 @@
 #daily-puzzle,
 #community-colony,
 #leaderboard,
-#stress-report {
+#stress-report,
+#overview,
+#board-legend,
+#controls,
+#cut-rules,
+#weekly-colony,
+#shortcuts-faq,
+#developers {
   scroll-margin-block-start: var(--space-4);
 }
 

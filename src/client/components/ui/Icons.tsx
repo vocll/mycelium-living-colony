@@ -135,3 +135,18 @@ export const StepNextIcon = ({ size = 14, ...rest }: IconProps) => (
     <line x1="18" y1="6" x2="18" y2="18" />
   </svg>
 );
+
+export const BookOpenIcon = ({ size = 15, ...rest }: IconProps) => (
+  <svg {...baseProps(size)} {...rest}>
+    <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11v17H4.5A2.5 2.5 0 0 1 2 17.5v-12Z" />
+    <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13v17h6.5a2.5 2.5 0 0 0 2.5-2.5v-12Z" />
+  </svg>
+);
+
+export const ExternalLinkIcon = ({ size = 14, ...rest }: IconProps) => (
+  <svg {...baseProps(size)} {...rest}>
+    <path d="M14 4h6v6" />
+    <path d="M10 14 20 4" />
+    <path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5" />
+  </svg>
+);

@@ -1,7 +1,7 @@
 import type { ReactNode, RefObject } from 'react';
 import { requestExpandedMode } from '@devvit/web/client';
 import { useColorScheme } from '../hooks/useColorScheme';
-import { MoonIcon, MyceliumLogoIcon, SunIcon } from './ui/Icons';
+import { BookOpenIcon, MoonIcon, MyceliumLogoIcon, SunIcon } from './ui/Icons';
 import { Button, StatusBadge } from './ui/Primitives';
 
 export type AppViewMode = 'inline' | 'expanded';
@@ -87,6 +87,15 @@ export const AppShell = ({
                   <span>How it works</span>
                 </Button>
               )}
+              <Button
+                variant="ghost"
+                onClick={(event) => {
+                  void requestExpandedMode(event.nativeEvent, 'guide');
+                }}
+              >
+                <BookOpenIcon size={15} />
+                <span>Full Guide</span>
+              </Button>
               {view === 'inline' && (
                 <Button
                   variant="primary"
