@@ -15,38 +15,51 @@ afterEach(() => {
 });
 
 describe('Animated How it works player (TutorialOverlay & timeline)', () => {
-  it('progresses deterministically across build, test, cut-fail, repair-verify, and colony scenes', () => {
-    const start = getTutorialFrameState(0.5);
-    expect(start.stepIndex).toBe(0);
-    expect(start.budgetUsed).toBe(8);
-    expect(start.bToT5State).toBe('available');
+  it('progresses deterministically across build drag, test, cut-fail, backup drag-verify, and colony scenes', () => {
+    const grab = getTutorialFrameState(0.4);
+    expect(grab.stepIndex).toBe(0);
+    expect(grab.budgetUsed).toBe(8);
+    expect(grab.dragSourceNodeId).toBe('B');
+    expect(grab.bToT5State).toBe('available');
 
-    const connected = getTutorialFrameState(2.2);
+    const draggingB = getTutorialFrameState(1.9);
+    expect(draggingB.cursor.draggingFrom).toBeDefined();
+    expect(draggingB.snappedTargetId).toBe('T5');
+    expect(draggingB.bToT5State).toBe('available');
+
+    const connected = getTutorialFrameState(2.5);
     expect(connected.budgetUsed).toBe(9);
     expect(connected.bToT5State).toBe('selected');
+    expect(connected.bToT5Flash).toBe(true);
 
-    const testing = getTutorialFrameState(4.5);
+    const testing = getTutorialFrameState(5.2);
     expect(testing.stepIndex).toBe(1);
     expect(testing.showTesting).toBe(true);
 
-    const cutFail = getTutorialFrameState(7.0);
+    const cutFail = getTutorialFrameState(8.0);
     expect(cutFail.stepIndex).toBe(2);
     expect(cutFail.bToT5State).toBe('failed');
     expect(cutFail.t5Disconnected).toBe(true);
     expect(cutFail.showCutAlert).toBe(true);
 
-    const repaired = getTutorialFrameState(12.0);
+    const draggingBackupA = getTutorialFrameState(11.8);
+    expect(draggingBackupA.stepIndex).toBe(3);
+    expect(draggingBackupA.dragSourceNodeId).toBe('A');
+    expect(draggingBackupA.cursor.draggingFrom).toBeDefined();
+    expect(draggingBackupA.snappedTargetId).toBe('T5');
+
+    const repaired = getTutorialFrameState(14.0);
     expect(repaired.stepIndex).toBe(3);
     expect(repaired.budgetUsed).toBe(10);
     expect(repaired.aToT5State).toBe('selected');
     expect(repaired.showVerified).toBe(true);
 
-    const colony = getTutorialFrameState(14.8);
+    const colony = getTutorialFrameState(16.6);
     expect(colony.stepIndex).toBe(4);
     expect(colony.showCollectivePanel).toBe(true);
     expect(colony.colonyVersion).toBe(2);
     expect(colony.colonyVulnerability).toBe(1);
-    expect(formatTimelineTime(TUTORIAL_DURATION_SECONDS)).toBe('0:16');
+    expect(formatTimelineTime(TUTORIAL_DURATION_SECONDS)).toBe('0:18');
   });
 
   it('supports stepping, Pause/Play, timeline seek scrubber, Replay, and reduced-motion pause default', () => {
@@ -70,7 +83,7 @@ describe('Animated How it works player (TutorialOverlay & timeline)', () => {
 
     // Seek scrubber directly to Step 5 (colony V(G) drop)
     const slider = screen.getByRole('slider', { name: 'Seek tutorial timeline' });
-    fireEvent.change(slider, { target: { value: '15.0' } });
+    fireEvent.change(slider, { target: { value: '16.6' } });
     expect(screen.getByText('Weekly Colony (v2)')).toBeTruthy();
     expect(screen.getByText('Vulnerability V = 1')).toBeTruthy();
 

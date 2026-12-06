@@ -6,6 +6,9 @@ type NetworkNodeProps = {
   node: NetworkNodeModel;
   position: Point;
   isSelectedSource: boolean;
+  isDraggingSource?: boolean;
+  isValidDropTarget?: boolean;
+  isHoveredDropTarget?: boolean;
   isDisconnected: boolean;
   isVerified?: boolean;
   interactive: boolean;
@@ -30,6 +33,9 @@ export const NetworkNode = ({
   node,
   position,
   isSelectedSource,
+  isDraggingSource = false,
+  isValidDropTarget = false,
+  isHoveredDropTarget = false,
   isDisconnected,
   isVerified = false,
   interactive,
@@ -49,7 +55,7 @@ export const NetworkNode = ({
 
   const strokeColor = isDisconnected
     ? 'var(--color-error)'
-    : isSelectedSource
+    : isSelectedSource || isDraggingSource || isHoveredDropTarget
       ? 'var(--color-focus)'
       : node.kind === 'source'
         ? 'var(--node-source)'
@@ -93,6 +99,9 @@ export const NetworkNode = ({
       data-node-id={node.id}
       data-node-kind={node.kind}
       data-disconnected={isDisconnected ? 'true' : 'false'}
+      data-drag-source={isDraggingSource ? 'true' : undefined}
+      data-valid-drop={isValidDropTarget ? 'true' : undefined}
+      data-drop-hover={isHoveredDropTarget ? 'true' : undefined}
       role={interactive ? 'button' : undefined}
       tabIndex={interactive ? 0 : undefined}
       aria-label={`${node.label} (${node.id}), ${roleDesc}`}
@@ -134,13 +143,38 @@ export const NetworkNode = ({
         />
       )}
 
-      {isSelectedSource && (
+      {isValidDropTarget && !isHoveredDropTarget && (
+        <circle
+          r={24}
+          fill="none"
+          stroke="var(--color-secondary)"
+          strokeWidth={1.75}
+          strokeDasharray="4 4"
+          opacity={0.78}
+          pointerEvents="none"
+        />
+      )}
+
+      {isHoveredDropTarget && (
+        <circle
+          r={27}
+          fill="var(--color-primary)"
+          fillOpacity={0.14}
+          stroke="var(--color-focus)"
+          strokeWidth={2.5}
+          className="drag-snap-ring"
+          pointerEvents="none"
+        />
+      )}
+
+      {(isSelectedSource || isDraggingSource) && !isHoveredDropTarget && (
         <circle
           r={24}
           fill="none"
           stroke="var(--color-focus)"
           strokeWidth={2.5}
           strokeDasharray="4 3"
+          pointerEvents="none"
         />
       )}
 

@@ -19,6 +19,7 @@ type ConnectionEdgeProps = {
   animateFailure?: boolean;
   networkVerified?: boolean;
   flowPaused?: boolean;
+  justConnected?: boolean;
   onToggle?: (edgeId: string) => void;
 };
 
@@ -89,6 +90,7 @@ export const ConnectionEdge = ({
   animateFailure = false,
   networkVerified = false,
   flowPaused = false,
+  justConnected = false,
   onToggle,
 }: ConnectionEdgeProps) => {
   const style = edgeAppearance(state);
@@ -112,8 +114,23 @@ export const ConnectionEdge = ({
     <g
       data-edge-id={edge.id}
       data-edge-state={state}
+      data-just-connected={justConnected ? 'true' : undefined}
       className={animateFailure && state === 'failed' ? 'edge-failure-animated' : undefined}
     >
+      {justConnected && (state === 'selected' || state === 'reinforcement') && (
+        <line
+          x1={from.x}
+          y1={from.y}
+          x2={to.x}
+          y2={to.y}
+          stroke="var(--edge-flow)"
+          strokeWidth={11}
+          strokeLinecap="round"
+          pointerEvents="none"
+          className="edge-connect-flash"
+        />
+      )}
+
       {(state === 'selected' || state === 'reinforcement') && (
         <line
           x1={from.x}

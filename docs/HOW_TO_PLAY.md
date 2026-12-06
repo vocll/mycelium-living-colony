@@ -62,7 +62,7 @@ You can build and edit your network using whichever input feels fastest:
 2. **Two-Node Tap / Click:**
    - Click or tap the first node (a dashed focus ring appears around it).
    - Click or tap the second node to toggle the link between them (clicking the same node twice cancels selection; clicking an invalid pair announces `"That connection is not available in today's challenge."`).
-3. **Pointer Drag-to-Connect:** Press down on a node and drag onto a neighboring node (a dashed preview line follows your cursor) to connect or disconnect them on release.
+3. **Pointer Drag-to-Connect:** Press down on a node (a dashed grab halo highlights it and candidate neighbors show subtle dashed drop rings), drag smoothly toward a neighboring node (an animated glowing beam tracks your cursor, snaps magnetically onto the nearest valid target with a pulsing snap ring, and previews **`+1`** / **`+2`** / **`Remove`**), and release to toggle the link cleanly with a connection flash.
 
 ### Toolbar Buttons & Global Keyboard Shortcuts
 *(Global shortcuts activate whenever focus is outside text inputs.)*

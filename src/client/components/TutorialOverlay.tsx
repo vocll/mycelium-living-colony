@@ -100,7 +100,7 @@ const TutorialPlayer = ({ onDismiss }: TutorialPlayerProps) => {
     const step = TUTORIAL_STEPS[safeIdx];
     if (step) {
       const targetTime = paused
-        ? Math.min(step.endSec - 0.35, step.startSec + 2.0)
+        ? Math.max(step.startSec + 0.05, step.endSec - 0.45)
         : step.startSec + 0.05;
       setElapsedSeconds(targetTime);
     }
@@ -302,6 +302,18 @@ const TutorialPlayer = ({ onDismiss }: TutorialPlayerProps) => {
                   }
                 />
               )}
+              {frame.aToT5Flash && (
+                <line
+                  x1={TUTORIAL_COORDS.relayA.x}
+                  y1={TUTORIAL_COORDS.relayA.y}
+                  x2={TUTORIAL_COORDS.t5.x}
+                  y2={TUTORIAL_COORDS.t5.y}
+                  stroke="var(--edge-flow)"
+                  strokeWidth={9}
+                  strokeLinecap="round"
+                  className="edge-connect-flash"
+                />
+              )}
 
               {/* Edge B -> T5 (featured cut edge) */}
               <line
@@ -326,6 +338,33 @@ const TutorialPlayer = ({ onDismiss }: TutorialPlayerProps) => {
                 }
                 strokeLinecap="round"
               />
+              {frame.bToT5State === 'selected' && !paused && (
+                <line
+                  x1={TUTORIAL_COORDS.relayB.x}
+                  y1={TUTORIAL_COORDS.relayB.y}
+                  x2={TUTORIAL_COORDS.t5.x}
+                  y2={TUTORIAL_COORDS.t5.y}
+                  stroke="var(--edge-flow)"
+                  strokeWidth={1.5}
+                  strokeDasharray="5 12"
+                  strokeLinecap="round"
+                  className={
+                    frame.showVerified ? 'edge-flow-pulse-verified' : 'edge-flow-pulse'
+                  }
+                />
+              )}
+              {frame.bToT5Flash && (
+                <line
+                  x1={TUTORIAL_COORDS.relayB.x}
+                  y1={TUTORIAL_COORDS.relayB.y}
+                  x2={TUTORIAL_COORDS.t5.x}
+                  y2={TUTORIAL_COORDS.t5.y}
+                  stroke="var(--edge-flow)"
+                  strokeWidth={9}
+                  strokeLinecap="round"
+                  className="edge-connect-flash"
+                />
+              )}
               {frame.bToT5State === 'failed' && (
                 <g transform="translate(278, 88)">
                   <rect
@@ -351,17 +390,52 @@ const TutorialPlayer = ({ onDismiss }: TutorialPlayerProps) => {
                 </g>
               )}
 
-              {/* Drag preview while cursor connects B -> T5 */}
-              {frame.cursor.draggingFrom && frame.bToT5State === 'available' && (
-                <line
-                  x1={frame.cursor.draggingFrom.x}
-                  y1={frame.cursor.draggingFrom.y}
-                  x2={frame.cursor.x}
-                  y2={frame.cursor.y}
-                  stroke="var(--color-focus)"
-                  strokeWidth="2"
-                  strokeDasharray="4 3"
-                />
+              {/* Crisp animated drag wire while cursor drags B -> T5 or A -> T5 */}
+              {frame.cursor.draggingFrom && (
+                <g pointerEvents="none" data-tutorial-drag="true">
+                  <line
+                    x1={frame.cursor.draggingFrom.x}
+                    y1={frame.cursor.draggingFrom.y}
+                    x2={frame.cursor.x}
+                    y2={frame.cursor.y}
+                    stroke={
+                      frame.snappedTargetId ? 'var(--color-primary)' : 'var(--color-focus)'
+                    }
+                    strokeOpacity={frame.snappedTargetId ? 0.34 : 0.2}
+                    strokeWidth={frame.snappedTargetId ? 8 : 6}
+                    strokeLinecap="round"
+                  />
+                  <line
+                    x1={frame.cursor.draggingFrom.x}
+                    y1={frame.cursor.draggingFrom.y}
+                    x2={frame.cursor.x}
+                    y2={frame.cursor.y}
+                    stroke={
+                      frame.snappedTargetId ? 'var(--color-primary)' : 'var(--color-focus)'
+                    }
+                    strokeWidth="2.8"
+                    strokeDasharray="6 4"
+                    strokeLinecap="round"
+                    className={!paused ? 'edge-drag-preview' : undefined}
+                  />
+                  <circle
+                    cx={frame.cursor.x}
+                    cy={frame.cursor.y}
+                    r={frame.snappedTargetId ? 6.5 : 4.5}
+                    fill={
+                      frame.snappedTargetId ? 'var(--color-primary)' : 'var(--color-focus)'
+                    }
+                    fillOpacity={0.35}
+                  />
+                  <circle
+                    cx={frame.cursor.x}
+                    cy={frame.cursor.y}
+                    r={2.5}
+                    fill="var(--color-bg)"
+                    stroke="var(--color-focus)"
+                    strokeWidth="1.3"
+                  />
+                </g>
               )}
 
               {/* Hub S hexagon */}
@@ -395,38 +469,76 @@ const TutorialPlayer = ({ onDismiss }: TutorialPlayerProps) => {
 
               {/* Relays A & B */}
               {[
-                { id: 'A', pt: TUTORIAL_COORDS.relayA },
-                { id: 'B', pt: TUTORIAL_COORDS.relayB },
-              ].map((relay) => (
-                <g key={relay.id} transform={`translate(${relay.pt.x}, ${relay.pt.y})`}>
-                  <circle
-                    r="10.5"
-                    fill="var(--color-surface-raised)"
-                    stroke="var(--node-relay)"
-                    strokeWidth="2"
-                  />
-                  <text
-                    x="0"
-                    y="3.5"
-                    textAnchor="middle"
-                    fill="var(--node-relay)"
-                    fontSize="9"
-                    fontWeight="700"
-                  >
-                    {relay.id}
-                  </text>
-                </g>
-              ))}
+                { id: 'A' as const, pt: TUTORIAL_COORDS.relayA },
+                { id: 'B' as const, pt: TUTORIAL_COORDS.relayB },
+              ].map((relay) => {
+                const isGrabbed = frame.dragSourceNodeId === relay.id;
+                return (
+                  <g key={relay.id} transform={`translate(${relay.pt.x}, ${relay.pt.y})`}>
+                    {isGrabbed && (
+                      <circle
+                        r="16"
+                        fill="var(--color-primary)"
+                        fillOpacity="0.14"
+                        stroke="var(--color-focus)"
+                        strokeWidth="2"
+                        strokeDasharray="3.5 2.5"
+                      />
+                    )}
+                    <circle
+                      r="10.5"
+                      fill="var(--color-surface-raised)"
+                      stroke={isGrabbed ? 'var(--color-focus)' : 'var(--node-relay)'}
+                      strokeWidth={isGrabbed ? 2.5 : 2}
+                    />
+                    <text
+                      x="0"
+                      y="3.5"
+                      textAnchor="middle"
+                      fill={isGrabbed ? 'var(--color-focus)' : 'var(--node-relay)'}
+                      fontSize="9"
+                      fontWeight="700"
+                    >
+                      {relay.id}
+                    </text>
+                  </g>
+                );
+              })}
 
               {/* Target Diamonds T1..T5 */}
               {TARGET_DIAMONDS.map((target) => {
                 const isFailedT5 = target.id === 'T5' && frame.t5Disconnected;
-                const stroke = isFailedT5 ? 'var(--color-error)' : 'var(--node-target)';
+                const isTargetGuide = target.id === frame.activeDragTargetId;
+                const isTargetSnap = target.id === frame.snappedTargetId;
+                const stroke = isFailedT5
+                  ? 'var(--color-error)'
+                  : isTargetSnap
+                    ? 'var(--color-focus)'
+                    : 'var(--node-target)';
                 return (
                   <g
                     key={target.id}
                     transform={`translate(${target.point.x}, ${target.point.y})`}
                   >
+                    {isTargetGuide && !isTargetSnap && (
+                      <circle
+                        r="16"
+                        fill="none"
+                        stroke="var(--color-secondary)"
+                        strokeWidth="1.5"
+                        strokeDasharray="3.5 3"
+                      />
+                    )}
+                    {isTargetSnap && (
+                      <circle
+                        r="18"
+                        fill="var(--color-primary)"
+                        fillOpacity="0.18"
+                        stroke="var(--color-focus)"
+                        strokeWidth="2"
+                        className={!paused ? 'drag-snap-ring' : undefined}
+                      />
+                    )}
                     {frame.showVerified && (
                       <circle
                         r="16"
@@ -440,7 +552,7 @@ const TutorialPlayer = ({ onDismiss }: TutorialPlayerProps) => {
                       points="0,-12 12,0 0,12 -12,0"
                       fill="var(--color-surface-raised)"
                       stroke={stroke}
-                      strokeWidth={isFailedT5 ? 2.5 : 2}
+                      strokeWidth={isFailedT5 || isTargetSnap ? 2.5 : 2}
                       strokeDasharray={isFailedT5 ? '3 2' : undefined}
                     />
                     <text
@@ -456,6 +568,33 @@ const TutorialPlayer = ({ onDismiss }: TutorialPlayerProps) => {
                   </g>
                 );
               })}
+
+              {/* Bottom left contextual drag / cut / test / verify status banner */}
+              {!frame.showCutAlert &&
+                !frame.showVerified &&
+                !frame.showTesting &&
+                frame.stageActionLabel && (
+                  <g transform="translate(10, 140)">
+                    <rect
+                      width="210"
+                      height="24"
+                      rx="7"
+                      fill="var(--color-surface-raised)"
+                      stroke="var(--color-secondary)"
+                      strokeWidth="1.2"
+                    />
+                    <text
+                      x="105"
+                      y="15.5"
+                      textAnchor="middle"
+                      fill="var(--color-secondary)"
+                      fontSize="9.5"
+                      fontWeight="700"
+                    >
+                      {frame.stageActionLabel}
+                    </text>
+                  </g>
+                )}
 
               {/* Bottom left status banner */}
               {frame.showCutAlert && (
@@ -669,7 +808,7 @@ const TutorialPlayer = ({ onDismiss }: TutorialPlayerProps) => {
           )}
 
           {/* Animated miniature pointer cursor */}
-          <g transform={`translate(${frame.cursor.x}, ${frame.cursor.y})`}>
+          <g transform={`translate(${frame.cursor.x}, ${frame.cursor.y}) scale(1.22)`}>
             {frame.cursor.clicking && (
               <circle
                 cx="0"
@@ -685,7 +824,7 @@ const TutorialPlayer = ({ onDismiss }: TutorialPlayerProps) => {
               points="0,0 0,13 3.5,10 6,15 8,14 5.5,9 10,8.5"
               fill="var(--color-text)"
               stroke="var(--color-bg)"
-              strokeWidth="1"
+              strokeWidth="1.15"
             />
           </g>
         </svg>

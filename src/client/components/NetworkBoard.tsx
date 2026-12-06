@@ -1,4 +1,4 @@
-import { type PointerEvent, useId, useMemo, useRef, useState } from 'react';
+import { type PointerEvent, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { findCandidateEdgeBetween } from '../../shared/graph-utils';
 import type { NetworkEdge, NetworkNode as NetworkNodeModel } from '../../shared/types';
 import { ConnectionEdge, type EdgeVisualState } from './ConnectionEdge';
@@ -30,10 +30,13 @@ type NetworkBoardProps = {
   onAnnounce?: (message: string) => void;
 };
 
+const DRAG_SNAP_RADIUS = 44;
+
 type DragState = {
   sourceId: string;
   cursor: Point;
   movedFar: boolean;
+  hoveredTargetId: string | null;
 };
 
 export const NetworkBoard = ({
@@ -60,10 +63,22 @@ export const NetworkBoard = ({
   );
   const [flowPaused, setFlowPaused] = useState(false);
   const [dragState, setDragState] = useState<DragState | null>(null);
+  const [justConnectedEdgeId, setJustConnectedEdgeId] = useState<string | null>(
+    null
+  );
+  const flashTimerRef = useRef<number | null>(null);
   const suppressClickNodeRef = useRef<string | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
   const titleId = useId();
   const descId = useId();
+
+  useEffect(() => {
+    return () => {
+      if (flashTimerRef.current !== null) {
+        window.clearTimeout(flashTimerRef.current);
+      }
+    };
+  }, []);
 
   const nodePositions = useMemo(() => calculateNodePositions(nodes), [nodes]);
   const allEdges = useMemo(
@@ -96,12 +111,60 @@ export const NetworkBoard = ({
     };
   };
 
+  const triggerEdgeToggle = (edgeId: string) => {
+    if (!interactive || !onToggleEdge) return;
+    if (!selectedSet.has(edgeId)) {
+      setJustConnectedEdgeId(edgeId);
+      if (flashTimerRef.current !== null) {
+        window.clearTimeout(flashTimerRef.current);
+      }
+      flashTimerRef.current = window.setTimeout(() => {
+        setJustConnectedEdgeId(null);
+      }, 650);
+    }
+    onToggleEdge(edgeId);
+  };
+
+  const validDropTargetSet = useMemo(() => {
+    if (!dragState || !dragState.movedFar) {
+      return new Set<string>();
+    }
+    const valid = new Set<string>();
+    for (const edge of candidateEdges) {
+      if (edge.from === dragState.sourceId) {
+        valid.add(edge.to);
+      } else if (edge.to === dragState.sourceId) {
+        valid.add(edge.from);
+      }
+    }
+    return valid;
+  }, [candidateEdges, dragState]);
+
+  const findSnapTargetId = (sourceId: string, cursor: Point): string | null => {
+    let bestId: string | null = null;
+    let bestDistance = DRAG_SNAP_RADIUS;
+    for (const node of nodes) {
+      if (node.id === sourceId) continue;
+      if (!findCandidateEdgeBetween(candidateEdges, sourceId, node.id)) {
+        continue;
+      }
+      const pos = nodePositions[node.id];
+      if (!pos) continue;
+      const dist = Math.hypot(cursor.x - pos.x, cursor.y - pos.y);
+      if (dist <= bestDistance) {
+        bestDistance = dist;
+        bestId = node.id;
+      }
+    }
+    return bestId;
+  };
+
   const connectNodePair = (a: string, b: string) => {
     if (!interactive || !onToggleEdge) return;
     if (a === b) return;
     const matched = findCandidateEdgeBetween(candidateEdges, a, b);
     if (matched) {
-      onToggleEdge(matched.id);
+      triggerEdgeToggle(matched.id);
     } else {
       onAnnounce?.("That connection is not available in today's challenge.");
     }
@@ -143,6 +206,7 @@ export const NetworkBoard = ({
       sourceId: nodeId,
       cursor: point,
       movedFar: false,
+      hoveredTargetId: null,
     });
   };
 
@@ -152,14 +216,19 @@ export const NetworkBoard = ({
     if (!point) return;
     const origin = nodePositions[dragState.sourceId];
     const movedFar =
-      origin !== undefined &&
-      Math.hypot(point.x - origin.x, point.y - origin.y) >= 14;
+      dragState.movedFar ||
+      (origin !== undefined &&
+        Math.hypot(point.x - origin.x, point.y - origin.y) >= 14);
+    const hoveredTargetId = movedFar
+      ? findSnapTargetId(dragState.sourceId, point)
+      : null;
     setDragState((prev) =>
       prev
         ? {
             sourceId: prev.sourceId,
             cursor: point,
-            movedFar: prev.movedFar || movedFar,
+            movedFar,
+            hoveredTargetId,
           }
         : null
     );
@@ -181,6 +250,21 @@ export const NetworkBoard = ({
       suppressClickNodeRef.current = null;
       setSelectedSourceNodeId(null);
       connectNodePair(sourceId, targetNodeId);
+    }
+  };
+
+  const handleSvgPointerUp = (event: PointerEvent<SVGSVGElement>) => {
+    if (!dragState) return;
+    const { sourceId, movedFar, cursor, hoveredTargetId } = dragState;
+    setDragState(null);
+    if (!movedFar || !interactive) return;
+    const endPoint = clientToViewBox(event.clientX, event.clientY) ?? cursor;
+    const snappedTarget =
+      hoveredTargetId ?? findSnapTargetId(sourceId, endPoint);
+    if (snappedTarget && snappedTarget !== sourceId) {
+      suppressClickNodeRef.current = null;
+      setSelectedSourceNodeId(null);
+      connectNodePair(sourceId, snappedTarget);
     }
   };
 
@@ -224,6 +308,23 @@ export const NetworkBoard = ({
   };
 
   const activeOrigin = dragState ? nodePositions[dragState.sourceId] : undefined;
+  const snappedEndPoint =
+    dragState?.hoveredTargetId !== null && dragState?.hoveredTargetId !== undefined
+      ? (nodePositions[dragState.hoveredTargetId] ?? dragState.cursor)
+      : dragState?.cursor;
+  const hoveredCandidateEdge =
+    dragState?.hoveredTargetId !== null && dragState?.hoveredTargetId !== undefined
+      ? findCandidateEdgeBetween(
+          candidateEdges,
+          dragState.sourceId,
+          dragState.hoveredTargetId
+        )
+      : undefined;
+  const dragPillLabel = hoveredCandidateEdge
+    ? selectedSet.has(hoveredCandidateEdge.id)
+      ? 'Remove'
+      : `+${hoveredCandidateEdge.cost} cost`
+    : null;
   const computedDescription =
     description ??
     `Network graph with ${nodes.length} nodes, ${seedEdges.length} base connections, and ${selectedEdgeIds.length} active candidate connections.`;
@@ -238,11 +339,12 @@ export const NetworkBoard = ({
           aria-describedby={descId}
           viewBox={`0 0 ${BOARD_VIEWBOX_WIDTH} ${BOARD_VIEWBOX_HEIGHT}`}
           data-dragging={dragState?.movedFar ? 'true' : 'false'}
+          data-hovered-target={dragState?.hoveredTargetId ?? ''}
           data-verified={networkVerified ? 'true' : 'false'}
           data-flow-paused={flowPaused ? 'true' : 'false'}
           className="network-board-svg"
           onPointerMove={handleSvgPointerMove}
-          onPointerUp={clearDrag}
+          onPointerUp={handleSvgPointerUp}
           onPointerCancel={clearDrag}
           onKeyDown={(event) => {
             if (event.key === 'Escape') {
@@ -279,35 +381,114 @@ export const NetworkBoard = ({
                   animateFailure={animateFailure}
                   networkVerified={networkVerified}
                   flowPaused={flowPaused}
-                  {...(onToggleEdge ? { onToggle: onToggleEdge } : {})}
+                  justConnected={justConnectedEdgeId === edge.id}
+                  {...(onToggleEdge ? { onToggle: triggerEdgeToggle } : {})}
                 />
               );
             })}
 
-            {dragState && dragState.movedFar && activeOrigin && (
-              <line
-                x1={activeOrigin.x}
-                y1={activeOrigin.y}
-                x2={dragState.cursor.x}
-                y2={dragState.cursor.y}
-                stroke="var(--color-focus)"
-                strokeWidth={2.5}
-                strokeDasharray="6 4"
-                pointerEvents="none"
-              />
-            )}
+            {dragState &&
+              dragState.movedFar &&
+              activeOrigin &&
+              snappedEndPoint && (
+                <g pointerEvents="none" data-drag-preview="true">
+                  <line
+                    x1={activeOrigin.x}
+                    y1={activeOrigin.y}
+                    x2={snappedEndPoint.x}
+                    y2={snappedEndPoint.y}
+                    stroke={
+                      dragState.hoveredTargetId
+                        ? 'var(--color-primary)'
+                        : 'var(--color-focus)'
+                    }
+                    strokeOpacity={dragState.hoveredTargetId ? 0.3 : 0.18}
+                    strokeWidth={dragState.hoveredTargetId ? 10 : 7}
+                    strokeLinecap="round"
+                  />
+                  <line
+                    x1={activeOrigin.x}
+                    y1={activeOrigin.y}
+                    x2={snappedEndPoint.x}
+                    y2={snappedEndPoint.y}
+                    stroke={
+                      dragState.hoveredTargetId
+                        ? 'var(--color-primary)'
+                        : 'var(--color-focus)'
+                    }
+                    strokeWidth={3}
+                    strokeDasharray="7 5"
+                    strokeLinecap="round"
+                    className="edge-drag-preview"
+                  />
+                  <circle
+                    cx={snappedEndPoint.x}
+                    cy={snappedEndPoint.y}
+                    r={dragState.hoveredTargetId ? 7 : 5}
+                    fill={
+                      dragState.hoveredTargetId
+                        ? 'var(--color-primary)'
+                        : 'var(--color-focus)'
+                    }
+                    fillOpacity={0.3}
+                  />
+                  <circle
+                    cx={snappedEndPoint.x}
+                    cy={snappedEndPoint.y}
+                    r={3}
+                    fill="var(--color-bg)"
+                    stroke="var(--color-focus)"
+                    strokeWidth={1.5}
+                  />
+                  {dragPillLabel && (
+                    <g
+                      transform={`translate(${(activeOrigin.x + snappedEndPoint.x) / 2}, ${(activeOrigin.y + snappedEndPoint.y) / 2 - 14})`}
+                    >
+                      <rect
+                        x={-28}
+                        y={-10}
+                        width={56}
+                        height={20}
+                        rx={10}
+                        fill="var(--color-surface-raised)"
+                        stroke="var(--color-primary)"
+                        strokeWidth={1.5}
+                      />
+                      <text
+                        x={0}
+                        y={3.5}
+                        textAnchor="middle"
+                        fill="var(--color-primary)"
+                        fontSize={10.5}
+                        fontWeight={700}
+                      >
+                        {dragPillLabel}
+                      </text>
+                    </g>
+                  )}
+                </g>
+              )}
           </g>
 
           <g>
             {nodes.map((node) => {
               const pos = nodePositions[node.id];
               if (!pos) return null;
+              const isDraggingThisSource =
+                dragState?.movedFar === true && dragState.sourceId === node.id;
+              const isValidTarget = validDropTargetSet.has(node.id);
+              const isHoveredTarget =
+                dragState?.movedFar === true &&
+                dragState.hoveredTargetId === node.id;
               return (
                 <NetworkNode
                   key={node.id}
                   node={node}
                   position={pos}
                   isSelectedSource={selectedSourceNodeId === node.id}
+                  isDraggingSource={isDraggingThisSource}
+                  isValidDropTarget={isValidTarget}
+                  isHoveredDropTarget={isHoveredTarget}
                   isDisconnected={disconnectedTargetId === node.id}
                   isVerified={networkVerified}
                   interactive={interactive}

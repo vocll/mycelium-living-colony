@@ -153,4 +153,57 @@ describe('NetworkBoard, layout & controls (FE-05, FE-06)', () => {
     expect(container.querySelectorAll('[data-edge-flow="true"]')).toHaveLength(0);
     expect(screen.getByRole('button', { name: 'Play pulse' })).toBeTruthy();
   });
+
+  it('shows magnetic snap preview, cost pill, and connect flash when dragging near a valid target', () => {
+    const onToggleEdge = vi.fn();
+    const nodePos = calculateNodePositions(boardChallenge.nodes);
+    const posA = nodePos['A']!;
+    const posT2 = nodePos['T2']!;
+
+    const { container } = render(
+      <NetworkBoard
+        nodes={boardChallenge.nodes}
+        seedEdges={boardChallenge.seedEdges}
+        candidateEdges={boardChallenge.candidateEdges}
+        selectedEdgeIds={[]}
+        onToggleEdge={onToggleEdge}
+      />
+    );
+
+    const svg = screen.getByRole('img');
+    vi.spyOn(svg, 'getBoundingClientRect').mockReturnValue({
+      left: 0,
+      top: 0,
+      width: 1000,
+      height: 560,
+      right: 1000,
+      bottom: 560,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    });
+
+    const relayA = screen.getByRole('button', { name: /North Relay/i });
+    const targetT1 = screen.getByRole('button', { name: /Clinic/i });
+    const targetT2 = screen.getByRole('button', { name: /Library/i });
+
+    // Start dragging from Relay A and move within T2's magnetic snap radius (< 44 units)
+    fireEvent.pointerDown(relayA, { clientX: posA.x, clientY: posA.y });
+    fireEvent.pointerMove(svg, { clientX: posT2.x - 32, clientY: posT2.y });
+
+    expect(svg.getAttribute('data-dragging')).toBe('true');
+    expect(svg.getAttribute('data-hovered-target')).toBe('T2');
+    expect(container.querySelector('[data-drag-preview="true"]')).toBeTruthy();
+    expect(screen.getByText('+1 cost')).toBeTruthy();
+    expect(relayA.getAttribute('data-drag-source')).toBe('true');
+    expect(targetT1.getAttribute('data-valid-drop')).toBe('true');
+    expect(targetT2.getAttribute('data-drop-hover')).toBe('true');
+
+    // Releasing pointer on the SVG (even slightly outside node hit circle) completes magnetic snap
+    fireEvent.pointerUp(svg, { clientX: posT2.x - 32, clientY: posT2.y });
+    expect(onToggleEdge).toHaveBeenCalledWith('e-a-t2');
+    expect(
+      container.querySelector('[data-edge-id="e-a-t2"]')?.getAttribute('data-just-connected')
+    ).toBe('true');
+  });
 });

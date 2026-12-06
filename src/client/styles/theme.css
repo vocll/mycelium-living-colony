@@ -92,6 +92,38 @@ button:disabled {
   }
 }
 
+@keyframes mycelium-drag-dash {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes mycelium-drag-snap-ring {
+  0%,
+  100% {
+    transform: scale(0.97);
+    opacity: 0.78;
+  }
+  50% {
+    transform: scale(1.07);
+    opacity: 1;
+  }
+}
+
+@keyframes mycelium-edge-connect-flash {
+  0% {
+    opacity: 0.85;
+    stroke-width: 14;
+  }
+  100% {
+    opacity: 0;
+    stroke-width: 6;
+  }
+}
+
 @keyframes mycelium-win-badge-pop {
   0% {
     transform: scale(0.95);
@@ -134,6 +166,20 @@ button:disabled {
 
   .edge-flow-pulse-verified {
     animation: mycelium-edge-flow 1.45s linear infinite;
+  }
+
+  .edge-drag-preview {
+    animation: mycelium-drag-dash 0.75s linear infinite;
+  }
+
+  .drag-snap-ring {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: mycelium-drag-snap-ring 0.9s ease-in-out infinite;
+  }
+
+  .edge-connect-flash {
+    animation: mycelium-edge-connect-flash 0.65s ease-out 1 forwards;
   }
 
   .network-board-svg[data-flow-paused='true'] :where(
