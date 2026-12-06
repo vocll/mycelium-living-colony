@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TutorialOverlay } from './TutorialOverlay';
 import {
@@ -11,79 +11,112 @@ import {
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
 describe('Animated How it works player (TutorialOverlay & timeline)', () => {
-  it('progresses deterministically across build drag, test, cut-fail, backup drag-verify, and colony scenes', () => {
-    const grab = getTutorialFrameState(0.4);
-    expect(grab.stepIndex).toBe(0);
-    expect(grab.budgetUsed).toBe(8);
-    expect(grab.dragSourceNodeId).toBe('B');
-    expect(grab.bToT5State).toBe('available');
+  it('progresses calmly across 6 beginner steps: goal, drag, test sweep, cut fail, reroute backup, and colony', () => {
+    const goal = getTutorialFrameState(1.2);
+    expect(goal.stepIndex).toBe(0);
+    expect(goal.budgetUsed).toBe(8);
+    expect(goal.t5State).toBe('unlinked');
+    expect(goal.showRoleCallouts).toBe(true);
 
-    const draggingB = getTutorialFrameState(1.9);
+    const holdB = getTutorialFrameState(5.6);
+    expect(holdB.stepIndex).toBe(1);
+    expect(holdB.dragSourceNodeId).toBe('B');
+    expect(holdB.pointerHint?.text).toBe('1. Hold B');
+
+    const draggingB = getTutorialFrameState(7.2);
     expect(draggingB.cursor.draggingFrom).toBeDefined();
-    expect(draggingB.snappedTargetId).toBe('T5');
-    expect(draggingB.bToT5State).toBe('available');
+    expect(draggingB.dragCostBadge).toBe('+1');
+    expect(draggingB.pointerHint?.text).toBe('2. Drag to T5 (+1)');
+    expect(draggingB.snappedTargetId).toBeNull();
 
-    const connected = getTutorialFrameState(2.5);
-    expect(connected.budgetUsed).toBe(9);
-    expect(connected.bToT5State).toBe('selected');
-    expect(connected.bToT5Flash).toBe(true);
+    const snappedB = getTutorialFrameState(8.35);
+    expect(snappedB.snappedTargetId).toBe('T5');
+    expect(snappedB.pointerHint?.text).toBe('3. Release!');
 
-    const testing = getTutorialFrameState(5.2);
-    expect(testing.stepIndex).toBe(1);
+    const connectedB = getTutorialFrameState(9.0);
+    expect(connectedB.budgetUsed).toBe(9);
+    expect(connectedB.bToT5State).toBe('selected');
+    expect(connectedB.t5State).toBe('linked');
+    expect(connectedB.bToT5Flash).toBe(true);
+
+    const testing = getTutorialFrameState(14.0);
+    expect(testing.stepIndex).toBe(2);
     expect(testing.showTesting).toBe(true);
+    expect(testing.activeTestSweepIndex).not.toBeNull();
 
-    const cutFail = getTutorialFrameState(8.0);
-    expect(cutFail.stepIndex).toBe(2);
+    const cutFail = getTutorialFrameState(17.8);
+    expect(cutFail.stepIndex).toBe(3);
     expect(cutFail.bToT5State).toBe('failed');
     expect(cutFail.t5Disconnected).toBe(true);
-    expect(cutFail.showCutAlert).toBe(true);
+    expect(cutFail.blockedFlowProgress).not.toBeNull();
+    expect(cutFail.pointerHint?.text).toBe('Cut off! Only 1 route');
 
-    const draggingBackupA = getTutorialFrameState(11.8);
-    expect(draggingBackupA.stepIndex).toBe(3);
+    const draggingBackupA = getTutorialFrameState(23.4);
+    expect(draggingBackupA.stepIndex).toBe(4);
     expect(draggingBackupA.dragSourceNodeId).toBe('A');
     expect(draggingBackupA.cursor.draggingFrom).toBeDefined();
     expect(draggingBackupA.snappedTargetId).toBe('T5');
 
-    const repaired = getTutorialFrameState(14.0);
-    expect(repaired.stepIndex).toBe(3);
-    expect(repaired.budgetUsed).toBe(10);
-    expect(repaired.aToT5State).toBe('selected');
-    expect(repaired.showVerified).toBe(true);
+    const rerouteVerified = getTutorialFrameState(26.2);
+    expect(rerouteVerified.stepIndex).toBe(4);
+    expect(rerouteVerified.budgetUsed).toBe(10);
+    expect(rerouteVerified.aToT5State).toBe('selected');
+    expect(rerouteVerified.rerouteDemoActive).toBe(true);
+    expect(rerouteVerified.showVerified).toBe(true);
+    expect(rerouteVerified.pointerHint?.text).toBe('Rerouted via A! Safe');
 
-    const colony = getTutorialFrameState(16.6);
-    expect(colony.stepIndex).toBe(4);
+    const colony = getTutorialFrameState(30.2);
+    expect(colony.stepIndex).toBe(5);
     expect(colony.showCollectivePanel).toBe(true);
     expect(colony.colonyVersion).toBe(2);
     expect(colony.colonyVulnerability).toBe(1);
-    expect(formatTimelineTime(TUTORIAL_DURATION_SECONDS)).toBe('0:18');
+    expect(formatTimelineTime(TUTORIAL_DURATION_SECONDS)).toBe('0:32');
   });
 
-  it('supports stepping, Pause/Play, timeline seek scrubber, Replay, and reduced-motion pause default', () => {
+  it('supports 0.75x/1x speed toggle, 6-step navigation, scrubber seek, Pause/Play, and Replay', () => {
+    vi.useFakeTimers();
     const onDismiss = vi.fn();
     render(<TutorialOverlay visible={true} onDismiss={onDismiss} />);
 
     expect(screen.getByRole('dialog')).toBeTruthy();
     expect(screen.getByText('How MYCELIUM Works')).toBeTruthy();
-    expect(screen.getByText(TUTORIAL_STEPS[0]!.title)).toBeTruthy();
+    expect(screen.getByText('Hexagon = Hub (Power)')).toBeTruthy();
+    expect(screen.getByText('T5 = Needs Link!')).toBeTruthy();
 
-    // Jump cleanly with Next Step & Stepper buttons
+    // Toggle speed pill 1x -> 0.75x and confirm slower advance
+    const speedBtn = screen.getByRole('button', {
+      name: /Playback speed 1x/i,
+    });
+    fireEvent.click(speedBtn);
+    expect(screen.getByText('0.75x')).toBeTruthy();
+    expect(screen.getByText(/0:00 \/ 0:32 · 0\.75x/)).toBeTruthy();
+
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    const slider = screen.getByRole('slider', { name: 'Seek tutorial timeline' });
+    const advancedAtSlow = Number(slider.getAttribute('value'));
+    expect(advancedAtSlow).toBeGreaterThan(0.6);
+    expect(advancedAtSlow).toBeLessThan(0.9);
+
+    // Jump cleanly with Next Step & Stepper dots across 6 steps
     fireEvent.click(screen.getByRole('button', { name: 'Next step' }));
     expect(screen.getByText(TUTORIAL_STEPS[1]!.title)).toBeTruthy();
 
     fireEvent.click(
       screen.getByRole('button', {
-        name: `Jump to ${TUTORIAL_STEPS[2]!.label}: ${TUTORIAL_STEPS[2]!.title}`,
+        name: `Jump to ${TUTORIAL_STEPS[3]!.label}: ${TUTORIAL_STEPS[3]!.title}`,
       })
     );
-    expect(screen.getByText('Cut Fail: e-b-t5 isolates Shelter (!)')).toBeTruthy();
+    expect(screen.getByText('Cut off! Only 1 route')).toBeTruthy();
 
-    // Seek scrubber directly to Step 5 (colony V(G) drop)
-    const slider = screen.getByRole('slider', { name: 'Seek tutorial timeline' });
-    fireEvent.change(slider, { target: { value: '16.6' } });
+    // Seek scrubber directly to Step 6 (colony V(G) drop)
+    fireEvent.change(slider, { target: { value: '30.2' } });
     expect(screen.getByText('Weekly Colony (v2)')).toBeTruthy();
     expect(screen.getByText('Vulnerability V = 1')).toBeTruthy();
 
@@ -98,7 +131,7 @@ describe('Animated How it works player (TutorialOverlay & timeline)', () => {
     expect(onDismiss).toHaveBeenCalledTimes(1);
   });
 
-  it('respects prefers-reduced-motion: reduce by defaulting paused on open', () => {
+  it('respects prefers-reduced-motion: reduce by defaulting paused on open and jumping to hero frames', () => {
     vi.stubGlobal(
       'matchMedia',
       vi.fn().mockImplementation((query: string) => ({
@@ -115,9 +148,10 @@ describe('Animated How it works player (TutorialOverlay & timeline)', () => {
 
     fireEvent.click(
       screen.getByRole('button', {
-        name: `Jump to ${TUTORIAL_STEPS[3]!.label}: ${TUTORIAL_STEPS[3]!.title}`,
+        name: `Jump to ${TUTORIAL_STEPS[4]!.label}: ${TUTORIAL_STEPS[4]!.title}`,
       })
     );
-    expect(screen.getByText('Resilient Network Verified (Par 10)')).toBeTruthy();
+    expect(screen.getByText('Rerouted via A! Safe')).toBeTruthy();
+    expect(screen.getByText('Verified! Survives ANY cut (10/10)')).toBeTruthy();
   });
 });
