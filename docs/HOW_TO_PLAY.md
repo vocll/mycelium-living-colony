@@ -71,11 +71,11 @@ You can build and edit your network using whichever input feels fastest:
 |---|---|---|
 | **`Arrow` keys** | — | Move focus from node to node on the board |
 | **`Enter` / `Space`** | Click node | Select focused node; press again on a second node to toggle connection |
-| **`Esc`** | Cancel / Hide Guide | Clear selected node, cancel drag, or close **`How Today’s Colony Works`** |
+| **`Esc`** | Close guide / Cancel | Clear selected node, cancel drag, or close **`How MYCELIUM Works`** |
 | **`U`** | **`Undo`** | Step backward one edge toggle |
 | **`R`** | **`Reset`** | Clear all your selected candidate links back to `Base` links |
 | **`T`** | **`Test the Network`** | Send your current graph to the server for single-edge cut verification |
-| **`H`** | **`How to Play`** / **`Hide Guide`** | Show or hide the quick 3-step guide banner |
+| **`H`** | **`How it works`** | Open or close the animated **`How MYCELIUM Works`** walkthrough player *(supports `Space` play/pause, timeline scrubber, step dots, and `Arrow` step navigation)* |
 
 You can also click **`Light Mode` / `Dark Mode`** in the top header at any time; your theme choice persists across both Inline Feed View and Expanded Colony view. Below the graph legend, **`Pause pulse`** / **`Play pulse`** lets you pause or resume the animated edge-flow pulses anytime.
 

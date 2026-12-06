@@ -1,7 +1,7 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, RefObject } from 'react';
 import { requestExpandedMode } from '@devvit/web/client';
 import { useColorScheme } from '../hooks/useColorScheme';
-import { KeyboardIcon, MoonIcon, MyceliumLogoIcon, SunIcon } from './ui/Icons';
+import { MoonIcon, MyceliumLogoIcon, SunIcon } from './ui/Icons';
 import { Button, StatusBadge } from './ui/Primitives';
 
 export type AppViewMode = 'inline' | 'expanded';
@@ -11,6 +11,8 @@ type AppShellProps = {
   showGuideToggle?: boolean;
   guideOpen?: boolean;
   onToggleGuide?: () => void;
+  guideTriggerRef?: RefObject<HTMLButtonElement | null>;
+  guideSlot?: ReactNode;
   statusAnnouncement: string;
   children: ReactNode;
 };
@@ -24,6 +26,8 @@ export const AppShell = ({
   showGuideToggle = false,
   guideOpen = false,
   onToggleGuide,
+  guideTriggerRef,
+  guideSlot,
   statusAnnouncement,
   children,
 }: AppShellProps) => {
@@ -37,62 +41,66 @@ export const AppShell = ({
       )}
 
       <div className="mycelium-container flex flex-col gap-4">
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-border)] pb-4">
-          <div className="flex items-center gap-3">
-            <MyceliumLogoIcon size={30} className="text-[var(--color-primary)] shrink-0" />
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-[var(--color-primary)]">
-                MYCELIUM — The Living Colony
-              </p>
-              <h1 className="font-bold tracking-tight text-[var(--color-text)]">
-                Build a network that survives the cut.
-              </h1>
+        <div className="mycelium-tutorial-anchor relative" data-view={view}>
+          <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-border)] pb-4">
+            <div className="flex items-center gap-3">
+              <MyceliumLogoIcon size={30} className="text-[var(--color-primary)] shrink-0" />
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-widest text-[var(--color-primary)]">
+                  MYCELIUM — The Living Colony
+                </p>
+                <h1 className="font-bold tracking-tight text-[var(--color-text)]">
+                  Build a network that survives the cut.
+                </h1>
+              </div>
             </div>
-          </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <StatusBadge
-              tone="info"
-              label={view === 'inline' ? 'Inline Feed View' : 'Expanded Colony'}
-            />
-            <Button
-              variant="ghost"
-              aria-label={
-                colorScheme === 'dark'
-                  ? 'Switch to light theme'
-                  : 'Switch to dark theme'
-              }
-              onClick={toggleTheme}
-            >
-              {colorScheme === 'dark' ? (
-                <SunIcon size={15} />
-              ) : (
-                <MoonIcon size={15} />
-              )}
-              <span>{colorScheme === 'dark' ? 'Light Mode' : 'Dark Mode'}</span>
-            </Button>
-            {showGuideToggle && onToggleGuide && (
+            <div className="flex flex-wrap items-center gap-2">
+              <StatusBadge
+                tone="info"
+                label={view === 'inline' ? 'Inline Feed View' : 'Expanded Colony'}
+              />
               <Button
                 variant="ghost"
-                aria-expanded={guideOpen}
-                onClick={onToggleGuide}
+                aria-label={
+                  colorScheme === 'dark'
+                    ? 'Switch to light theme'
+                    : 'Switch to dark theme'
+                }
+                onClick={toggleTheme}
               >
-                <KeyboardIcon size={15} />
-                <span>{guideOpen ? 'Hide Guide' : 'How to Play'}</span>
+                {colorScheme === 'dark' ? (
+                  <SunIcon size={15} />
+                ) : (
+                  <MoonIcon size={15} />
+                )}
+                <span>{colorScheme === 'dark' ? 'Light Mode' : 'Dark Mode'}</span>
               </Button>
-            )}
-            {view === 'inline' && (
-              <Button
-                variant="primary"
-                onClick={(event) => {
-                  void requestExpandedMode(event.nativeEvent, 'game');
-                }}
-              >
-                Open Full Colony
-              </Button>
-            )}
-          </div>
-        </header>
+              {showGuideToggle && onToggleGuide && (
+                <Button
+                  ref={guideTriggerRef}
+                  variant="ghost"
+                  aria-expanded={guideOpen}
+                  onClick={onToggleGuide}
+                >
+                  <span className="mycelium-live-dot" aria-hidden="true" />
+                  <span>How it works</span>
+                </Button>
+              )}
+              {view === 'inline' && (
+                <Button
+                  variant="primary"
+                  onClick={(event) => {
+                    void requestExpandedMode(event.nativeEvent, 'game');
+                  }}
+                >
+                  Open Full Colony
+                </Button>
+              )}
+            </div>
+          </header>
+          {guideSlot}
+        </div>
 
         {view === 'expanded' && (
           <nav

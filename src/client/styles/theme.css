@@ -170,8 +170,43 @@ button:disabled {
     animation: mycelium-node-verified-ring 0.85s ease-out 1 forwards;
   }
 
+  .mycelium-live-dot {
+    box-shadow: 0 0 0 0 var(--color-primary);
+    animation: mycelium-live-dot-pulse 2.2s ease-out infinite;
+  }
+
+  .mycelium-tutorial-popover {
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity 0.22s ease-out,
+      translate 0.22s ease-out;
+  }
+
+  @starting-style {
+    .mycelium-tutorial-popover {
+      opacity: 0;
+      translate: 0 -6px;
+    }
+  }
+
   .mycelium-fade-in {
     transition: opacity var(--transition-normal), transform var(--transition-normal);
+  }
+}
+
+@keyframes mycelium-live-dot-pulse {
+  0% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(1.22);
+  }
+  100% {
+    opacity: 0.9;
+    transform: scale(1);
   }
 }
 

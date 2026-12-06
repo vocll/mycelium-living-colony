@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { requestExpandedMode } from '@devvit/web/client';
 import { AppShell, type AppViewMode } from '../components/AppShell';
 import { CommunityColony } from '../components/CommunityColony';
@@ -60,8 +60,14 @@ const MyceliumWorkspace = ({ view }: WorkspaceProps) => {
   const validation = useValidation();
   const submission = useSubmission();
   const colonyActions = useColony();
-  const [tutorialVisible, setTutorialVisible] = useState(view === 'expanded');
+  const [tutorialVisible, setTutorialVisible] = useState(false);
+  const guideTriggerRef = useRef<HTMLButtonElement | null>(null);
   const journeyTrackerRef = useRef(createJourneyTracker());
+
+  const closeTutorial = useCallback(() => {
+    setTutorialVisible(false);
+    window.setTimeout(() => guideTriggerRef.current?.focus(), 0);
+  }, []);
 
   useEffect(() => {
     const tracker = journeyTrackerRef.current;
@@ -132,9 +138,13 @@ const MyceliumWorkspace = ({ view }: WorkspaceProps) => {
         void validation.runValidation();
       } else if (key === 'h') {
         event.preventDefault();
-        setTutorialVisible((prev) => !prev);
+        if (tutorialVisible) {
+          closeTutorial();
+        } else {
+          setTutorialVisible(true);
+        }
       } else if (event.key === 'Escape' && tutorialVisible) {
-        setTutorialVisible(false);
+        closeTutorial();
       }
     };
 
@@ -143,6 +153,7 @@ const MyceliumWorkspace = ({ view }: WorkspaceProps) => {
   }, [
     builder,
     challenge,
+    closeTutorial,
     submission.submitting,
     tutorialVisible,
     validation,
@@ -188,11 +199,23 @@ const MyceliumWorkspace = ({ view }: WorkspaceProps) => {
       view={view}
       showGuideToggle={true}
       guideOpen={tutorialVisible}
-      onToggleGuide={() => setTutorialVisible((prev) => !prev)}
+      guideTriggerRef={guideTriggerRef}
+      onToggleGuide={() => {
+        if (tutorialVisible) {
+          closeTutorial();
+        } else {
+          setTutorialVisible(true);
+        }
+      }}
+      guideSlot={
+        <TutorialOverlay
+          visible={tutorialVisible}
+          onDismiss={closeTutorial}
+        />
+      }
       statusAnnouncement={statusAnnouncement}
     >
       <div className="flex flex-col gap-4">
-        <TutorialOverlay visible={tutorialVisible} />
 
         {errorMessage && (
           <ErrorState

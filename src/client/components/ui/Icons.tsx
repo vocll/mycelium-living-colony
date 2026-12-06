@@ -108,3 +108,30 @@ export const MoonIcon = ({ size = 16, ...rest }: IconProps) => (
     <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" />
   </svg>
 );
+
+export const PlayIcon = ({ size = 14, ...rest }: IconProps) => (
+  <svg {...baseProps(size)} {...rest}>
+    <polygon points="7 5 19 12 7 19 7 5" fill="currentColor" />
+  </svg>
+);
+
+export const PauseIcon = ({ size = 14, ...rest }: IconProps) => (
+  <svg {...baseProps(size)} {...rest}>
+    <rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" />
+    <rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" />
+  </svg>
+);
+
+export const StepPrevIcon = ({ size = 14, ...rest }: IconProps) => (
+  <svg {...baseProps(size)} {...rest}>
+    <line x1="6" y1="6" x2="6" y2="18" />
+    <polygon points="18 6 9 12 18 18 18 6" fill="currentColor" />
+  </svg>
+);
+
+export const StepNextIcon = ({ size = 14, ...rest }: IconProps) => (
+  <svg {...baseProps(size)} {...rest}>
+    <polygon points="6 6 15 12 6 18 6 6" fill="currentColor" />
+    <line x1="18" y1="6" x2="18" y2="18" />
+  </svg>
+);

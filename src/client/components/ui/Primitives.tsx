@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import {
   AlertCutIcon,
   InfoCircleIcon,
@@ -7,7 +7,7 @@ import {
 
 type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 
-type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+type ButtonProps = ComponentProps<'button'> & {
   variant?: ButtonVariant;
   loading?: boolean;
   children: ReactNode;
@@ -31,10 +31,12 @@ export const Button = ({
   type = 'button',
   className = '',
   children,
+  ref,
   ...rest
 }: ButtonProps) => {
   return (
     <button
+      ref={ref}
       type={type}
       disabled={disabled || loading}
       aria-busy={loading ? 'true' : undefined}
@@ -46,7 +48,7 @@ export const Button = ({
   );
 };
 
-type IconButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-label' | 'children'> & {
+type IconButtonProps = Omit<ComponentProps<'button'>, 'aria-label' | 'children'> & {
   label: string;
   icon: ReactNode;
   variant?: ButtonVariant;

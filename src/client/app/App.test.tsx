@@ -159,11 +159,11 @@ describe('MYCELIUM end-to-end client workflows (FE-15.1 to FE-15.6)', () => {
 
     // Inline view omits expanded community/leaderboard panels cleanly and keeps tutorial collapsed until requested
     expect(screen.queryByText('Daily Leaderboard')).toBeNull();
-    expect(screen.queryByText('How Today’s Colony Works')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'How to Play' }));
-    expect(screen.getByText('How Today’s Colony Works')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Hide Guide' }));
-    expect(screen.queryByText('How Today’s Colony Works')).toBeNull();
+    expect(screen.queryByText('How MYCELIUM Works')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /How it works/i }));
+    expect(screen.getByText('How MYCELIUM Works')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Close tutorial' }));
+    expect(screen.queryByText('How MYCELIUM Works')).toBeNull();
 
     // Theme toggle switches color-scheme meta cleanly between dark and light
     const themeToggle = screen.getByRole('button', {
@@ -504,8 +504,9 @@ describe('MYCELIUM end-to-end client workflows (FE-15.1 to FE-15.6)', () => {
 
     render(<App view="expanded" />);
     await waitFor(() =>
-      expect(screen.getByText('How Today’s Colony Works')).toBeTruthy()
+      expect(screen.getByText('Daily Network Challenge')).toBeTruthy()
     );
+    expect(screen.queryByText('How MYCELIUM Works')).toBeNull();
 
     // Connect one edge then press 'u' -> undo
     fireEvent.click(screen.getByRole('button', { name: /North Relay/i }));
@@ -515,9 +516,11 @@ describe('MYCELIUM end-to-end client workflows (FE-15.1 to FE-15.6)', () => {
     fireEvent.keyDown(window, { key: 'u' });
     expect(screen.getByText('Budget Used: 0 / 3')).toBeTruthy();
 
-    // Press 'h' -> hides tutorial guide
+    // Press 'h' -> opens animated tutorial dialog, press 'h' again -> closes it
     fireEvent.keyDown(window, { key: 'h' });
-    expect(screen.queryByText('How Today’s Colony Works')).toBeNull();
+    expect(screen.getByText('How MYCELIUM Works')).toBeTruthy();
+    fireEvent.keyDown(window, { key: 'h' });
+    expect(screen.queryByText('How MYCELIUM Works')).toBeNull();
 
     // Typing 't' inside a radio input MUST NOT trigger validation shortcut
     const radio = screen.getByRole('radio');

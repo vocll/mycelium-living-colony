@@ -91,3 +91,40 @@
     min-inline-size: 48px;
   }
 }
+
+.mycelium-live-dot {
+  display: inline-block;
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+.mycelium-tutorial-popover {
+  position: relative;
+  inline-size: 100%;
+  margin-block-start: var(--space-3);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-secondary);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-elevated);
+  overflow: hidden;
+}
+
+@media (min-width: 768px) {
+  .mycelium-tutorial-anchor[data-view='expanded'] .mycelium-tutorial-popover {
+    position: absolute;
+    inset-block-start: calc(100% + 10px);
+    inset-inline-end: 0;
+    inline-size: min(420px, 100%);
+    margin-block-start: 0;
+    z-index: 45;
+  }
+}
+
+.mycelium-scrubber {
+  inline-size: 100%;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
