@@ -72,7 +72,7 @@ Required real screenshots (`SUB-10`):
 3. Commit release candidate (`git add ... && git commit -m "release: MYCELIUM hackathon candidate"`) and optionally tag (`git tag v1.0.0-rc1`).
 4. Upload to Reddit Devvit (**do not run `npx devvit publish`** unless rules explicitly request public review):
    - **Deployed App Listing:** https://developers.reddit.com/apps/mycelium-living-clny (`mycelium-living-clny@0.0.10`)
-   - **Deployed Playtest Subreddit:** https://www.reddit.com/r/mycelium_living_c_dev *(ensure Community Type is set to **Public** under Mod Tools before judging)*
+   - **Deployed Playtest Subreddit:** https://www.reddit.com/r/mycelium_living_c_dev *(Public)*
    - **Live Interactive Post:** https://www.reddit.com/r/mycelium_living_c_dev/comments/1yd0mcu/mycelium_build_a_network_that_survives_the_cut/
 5. Open the live post from a non-team / logged-out browser (`mobile app`, `mobile web`, `desktop web`) to verify unrestricted judge access (`TEST-09`, `DEP-12`).
 6. Capture `< 60s` footage + screenshots (see [TEAMMATE_GUIDE_AND_DEMO_SCRIPT.md](./TEAMMATE_GUIDE_AND_DEMO_SCRIPT.md)), confirm [EVIDENCE_LOG.md](./EVIDENCE_LOG.md) and [README.md](../README.md) URLs/team names, and complete Devpost + optional Developer Feedback submission (`SUB-12`–`SUB-16`).

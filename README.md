@@ -89,7 +89,7 @@ npx devvit playtest <YOUR_TEST_SUBREDDIT>
 ## Links (Populate Upon Upload & Publication)
 
 - **Devvit App Listing:** https://developers.reddit.com/apps/mycelium-living-clny
-- **Test / Playtest Subreddit:** https://www.reddit.com/r/mycelium_living_c_dev *(switch to Public in Mod Tools before final judging)*
+- **Test / Playtest Subreddit:** https://www.reddit.com/r/mycelium_living_c_dev *(Public)*
 - **Live Interactive Game Post:** https://www.reddit.com/r/mycelium_living_c_dev/comments/1yd0mcu/mycelium_build_a_network_that_survives_the_cut/
 - **Demo Video (< 60s):** `[OPTIONAL VIDEO URL]`
 - **Source Repository:** https://github.com/vocll/mycelium-living-colony

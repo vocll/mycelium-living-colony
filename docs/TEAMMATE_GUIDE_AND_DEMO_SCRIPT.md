@@ -2,9 +2,9 @@
 
 > **Start Here If You Have Never Seen Devvit, MYCELIUM, or This Repo Before.**
 >
-> - **Ready-to-Record Live Demo (Recommended — Zero Redeploy Needed):** The `v0.0.10` build is already uploaded and live on Reddit at https://www.reddit.com/r/mycelium_living_c_dev/comments/1yd0mcu/mycelium_build_a_network_that_survives_the_cut/. **You can use this live post directly for your demo recording, Devpost screenshots, and Interactive Post link** without installing Devvit CLI or deploying a new app first *(just switch `r/mycelium_living_c_dev` from **Private** to **Public** under Mod Tools — see **Section 5**, and follow the 1st-Place Recording Playbook in **Section 6**)*.
+> - **Ready-to-Record Live Demo (Recommended — Zero Redeploy Needed):** The `v0.0.10` build is already uploaded and live on Reddit at https://www.reddit.com/r/mycelium_living_c_dev/comments/1yd0mcu/mycelium_build_a_network_that_survives_the_cut/ (`r/mycelium_living_c_dev` is **Public**). **You can use this live post directly for your demo recording, Devpost screenshots, and Interactive Post link** without installing Devvit CLI or deploying a new app first *(follow the 1st-Place Recording Playbook in **Section 6**)*.
 > - **Live Devvit App Listing (`v0.0.10`):** https://developers.reddit.com/apps/mycelium-living-clny
-> - **Playtest Subreddit (`< 200` members):** https://www.reddit.com/r/mycelium_living_c_dev *(verify it is switched to **Public** before recording/judging — see **Section 5**!)*
+> - **Playtest Subreddit (`< 200` members):** https://www.reddit.com/r/mycelium_living_c_dev *(Public)*
 > - **Live Interactive Game Post:** https://www.reddit.com/r/mycelium_living_c_dev/comments/1yd0mcu/mycelium_build_a_network_that_survives_the_cut/
 > - **Related Docs:** [`HOW_TO_PLAY.md`](HOW_TO_PLAY.md) · [`DEVPOST_SUBMISSION.md`](DEVPOST_SUBMISSION.md) · [`SMOKE_AND_DEMO_GUIDE.md`](SMOKE_AND_DEMO_GUIDE.md) · [`EVIDENCE_LOG.md`](EVIDENCE_LOG.md) · [`README.md`](../README.md)
 
@@ -81,7 +81,7 @@ Includes everything above plus section nav pills (`Daily Puzzle`, `Weekly Colony
    - During live verification of `v0.0.4` on `2026-12-05` UTC, `u/Dependent_Book_9354` genuinely submitted its 1-per-week vote for `e-a-t5` on week `2026-11-30` (advancing `Colony v1 -> v2` and dropping `V = 2 -> 1`).
    - Because our backend strictly enforces **one vote per user per week (`409 ALREADY_CONTRIBUTED`)**, `u/Dependent_Book_9354`'s vote controls for week `2026-11-30` are now locked cleanly.
    - **How to record a fresh live vote on camera if desired:**
-     - **Easiest:** Once `r/mycelium_living_c_dev` is switched to **Public**, open the post using a **2nd teammate's real Reddit account**, solve today's puzzle, and submit a genuine vote cleanly (e.g. supporting `e-a-t4` or on UTC Monday **`2026-12-07`** when Week 2 unlocks!).
+     - **Easiest:** Since `r/mycelium_living_c_dev` is **Public**, open the post using a **2nd teammate's real Reddit account**, solve today's puzzle, and submit a genuine vote cleanly (e.g. supporting `e-a-t4` or on UTC Monday **`2026-12-07`** when Week 2 unlocks!).
      - **Alternative:** Record on week `2026-12-05`/`2026-12-06` showing the live solved leaderboard, `"Weekly vote recorded"` (`Colony v2`, `V = 1`, `Report Synced`), and explain honestly that `e-a-t5` already lowered `V` from `2` to `1` — **never** invent fake users or alter logs!
 2. **Do NOT run `npx devvit publish`:** Hackathon rules use **`devvit upload` + Playtest (`< 200` subscribers public subreddit or `devvit-dev-bot` admin path)** — keep the app uploaded (private directory visibility, unrestricted Playtest access) rather than submitting to public App Directory review unless competition staff explicitly ask for it.
 3. **Zero AI & Honest Metric Rule:** MYCELIUM uses 100% deterministic TypeScript graph algorithms and offline-verified curated puzzles (`src/challenges/`) — do not describe `V(G)` as AI-generated or real-world infrastructure uptime.
@@ -149,9 +149,9 @@ npx devvit install r/mycelium_living_c_dev mycelium-living-clny@latest
 
 Complete these 4 steps first so zero issues block judging later:
 
-1. **Switch `r/mycelium_living_c_dev` to Public (`CRITICAL` for judge access):**
-   - Sign in as `u/Dependent_Book_9354` -> open **https://www.reddit.com/r/mycelium_living_c_dev**.
-   - Open **Mod Tools -> Community Type** (or Privacy settings) -> set to **Public** (keep 18+/NSFW unchecked).
+1. **Confirm `r/mycelium_living_c_dev` is Public (`Done` — verified in Mod Tools):**
+   - `r/mycelium_living_c_dev` is set to **Public** (`Mod Tools -> Privacy & Discovery -> Community Type -> Public`).
+   - If creating a second test subreddit later, open **Mod Tools -> Privacy & Discovery -> Community Type** -> set to **Public** (keep 18+/NSFW unchecked).
 2. **Test Logged-Out Judge Access (`DEP-12` / `TEST-09`):**
    - Open Chrome **Incognito (signed out)** -> go to:
      `https://www.reddit.com/r/mycelium_living_c_dev/comments/1yd0mcu/mycelium_build_a_network_that_survives_the_cut/`
@@ -168,7 +168,7 @@ Complete these 4 steps first so zero issues block judging later:
 
 > **Already Deployed — Record Directly on the Live Reddit Post:** Unless you made new code edits that need a fresh upload, do **not** waste time redeploying. Record directly on the live `v0.0.10` Interactive Post:
 > `https://www.reddit.com/r/mycelium_living_c_dev/comments/1yd0mcu/mycelium_build_a_network_that_survives_the_cut/`
-> Just confirm `r/mycelium_living_c_dev` is switched to **Public** first (Section 5).
+> `r/mycelium_living_c_dev` is already **Public**; verify logged-out access in Incognito (Section 5) before recording.
 
 Our goal is **1st Place**. Hackathon judges watch dozens of videos back-to-back—a winning sub-60-second demo hooks them in the first 10 seconds, stays **100% inside the real Reddit product**, and proves technical depth without a single wasted second.
 
@@ -242,7 +242,7 @@ Verify **every** item before clicking **Submit Project** on Devpost:
 | Symptom | Cause | Fix |
 |---|---|---|
 | Reddit shows **"This community is private"** when testing Incognito | Devvit auto-created `r/mycelium_living_c_dev` as `Private` | Sign in as `u/Dependent_Book_9354` -> open `r/mycelium_living_c_dev` -> **Mod Tools -> Community Type -> Public** |
-| **`Weekly vote recorded` (radio buttons disabled)** on `u/Dependent_Book_9354` | Intentional anti-gaming rule: `u/Dependent_Book_9354` already voted once this week (`2026-11-30`) | Sign in with a second real Reddit account (once subreddit is Public) or test on week `2026-12-07` UTC to demonstrate a fresh live vote |
+| **`Weekly vote recorded` (radio buttons disabled)** on `u/Dependent_Book_9354` | Intentional anti-gaming rule: `u/Dependent_Book_9354` already voted once this week (`2026-11-30`) | Sign in with a second real Reddit account (`r/mycelium_living_c_dev` is Public) or test on week `2026-12-07` UTC to demonstrate a fresh live vote |
 | `Unable to load today's puzzle` (`Daily challenge unavailable for YYYY-MM-DD`) | System UTC date is outside `2026-12-04`..`2026-12-20` | Curated boards are scheduled for `2026-12-04` through `2026-12-20` UTC |
 | Theme stays stuck after switching | Check header toggle | Click **`Light Mode` / `Dark Mode`** directly in the MYCELIUM header (`theme.ts` syncs both Inline & Expanded views via `<meta name="color-scheme">` and `localStorage`) |
 | `npx devvit ...` prints `TypeError: fetch failed` | Node 20 ignored local HTTP proxy | Run with Node `24.x` and `--use-env-proxy`: `node --use-env-proxy ./node_modules/.bin/devvit <command>` |
